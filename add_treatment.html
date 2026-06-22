@@ -1,0 +1,1136 @@
+{% extends 'base.html' %}
+{% block page_title %}Add Treatment{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2><i class="fa fa-tooth" style="color:var(--primary-light); margin-right:10px;"></i>Add New Treatment</h2>
+            <p>Record a dental treatment for your patient</p>
+        </div>
+        <a href="/treatments/" class="add-btn add-btn-orange">
+            <i class="fa fa-arrow-left"></i> Back to Treatments
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ═══════════ Main Form ═══════════ -->
+    <div class="col-lg-8">
+        <div class="form-card animate-in delay-1">
+            <form method="POST" enctype="multipart/form-data" id="treatmentForm">
+                {% csrf_token %}
+
+                <!-- ═══════ Patient & Doctor ═══════ -->
+                <div class="form-section-title mb-3 slide-in">
+                    <i class="fa fa-user-doctor"></i> Treatment Details
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 fade-in-left">
+                        <label class="form-label">
+                            <i class="fa fa-user" style="margin-right:6px;"></i>Patient <span class="required">*</span>
+                        </label>
+                        <select name="patient" class="form-select" required id="patientSelect">
+                            <option value="">Select patient...</option>
+                            {% for patient in patients %}
+                            <option value="{{ patient.id }}">
+                                {{ patient.full_name }} {% if patient.phone %}({{ patient.phone }}){% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <div class="selected-info" id="patientInfo" style="display:none;">
+                            <i class="fa fa-circle-info"></i>
+                            <span id="patientInfoText"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 fade-in-right">
+                        <label class="form-label">
+                            <i class="fa fa-user-doctor" style="margin-right:6px;"></i>Doctor <span class="required">*</span>
+                        </label>
+                        <select name="doctor" class="form-select" required>
+                            <option value="">Select doctor...</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">
+                                {{ doctor.full_name }} {% if doctor.specialization %}- {{ doctor.specialization }}{% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 fade-in-left">
+                        <label class="form-label">
+                            <i class="fa fa-calendar" style="margin-right:6px;"></i>Visit Date <span class="required">*</span>
+                        </label>
+                        <input type="date" name="visit_date" class="form-control" id="visitDate" required>
+                    </div>
+                    <div class="col-md-6 fade-in-right">
+                        <label class="form-label">
+                            <i class="fa fa-money-bill-wave" style="margin-right:6px;"></i>Cost (EGP) <span class="required">*</span>
+                        </label>
+                        <input type="number" name="cost" class="form-control" placeholder="e.g. 500" min="0" step="0.01" required id="costInput">
+                    </div>
+                </div>
+
+                <!-- ═══════ Diagnosis ═══════ -->
+                <div class="form-section-title mb-3 slide-in">
+                    <i class="fa fa-stethoscope"></i> Diagnosis
+                </div>
+
+                <div class="mb-4 fade-in">
+                    <label class="form-label">
+                        <i class="fa fa-notes-medical" style="margin-right:6px;"></i>Diagnosis <span class="required">*</span>
+                    </label>
+                    <textarea name="diagnosis" class="form-control" rows="3" placeholder="e.g. Deep caries on tooth #14, gingival inflammation..." required></textarea>
+                    
+                    <!-- Quick Diagnosis Templates -->
+                    <div class="quick-templates mt-2">
+                        <div class="templates-label">
+                            <i class="fa fa-bolt"></i> Quick Add:
+                        </div>
+                        <div class="templates-list">
+                            <button type="button" class="template-chip" onclick="addQuickText('diagnosis', 'Dental caries (tooth decay)')">
+                                🦷 Dental Caries
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('diagnosis', 'Gingivitis (gum inflammation)')">
+                                🔴 Gingivitis
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('diagnosis', 'Periodontitis')">
+                                🦠 Periodontitis
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('diagnosis', 'Tooth fracture')">
+                                💔 Fracture
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('diagnosis', 'Dental abscess')">
+                                ⚠️ Abscess
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════ Treatment ═══════ -->
+                <div class="form-section-title mb-3 slide-in">
+                    <i class="fa fa-syringe"></i> Treatment Performed
+                </div>
+
+                <div class="mb-4 fade-in">
+                    <label class="form-label">
+                        <i class="fa fa-list-check" style="margin-right:6px;"></i>Treatment Description <span class="required">*</span>
+                    </label>
+                    <textarea name="treatment" class="form-control" rows="4" placeholder="Describe the treatment procedure performed..." required></textarea>
+                    
+                    <!-- Quick Treatment Templates -->
+                    <div class="quick-templates mt-2">
+                        <div class="templates-label">
+                            <i class="fa fa-bolt"></i> Common Treatments:
+                        </div>
+                        <div class="templates-list">
+                            <button type="button" class="template-chip" onclick="addQuickText('treatment', 'Dental filling with composite resin')">
+                                🔵 Filling
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('treatment', 'Root canal treatment (endodontic therapy)')">
+                                🔧 Root Canal
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('treatment', 'Tooth extraction')">
+                                🦷 Extraction
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('treatment', 'Dental cleaning and scaling')">
+                                ✨ Cleaning
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('treatment', 'Crown placement')">
+                                👑 Crown
+                            </button>
+                            <button type="button" class="template-chip" onclick="addQuickText('treatment', 'Teeth whitening procedure')">
+                                💎 Whitening
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════ Notes & Follow-up ═══════ -->
+                <div class="form-section-title mb-3 slide-in">
+                    <i class="fa fa-clipboard-list"></i> Additional Information
+                </div>
+
+                <div class="mb-4 fade-in">
+                    <label class="form-label">
+                        <i class="fa fa-note-sticky" style="margin-right:6px;"></i>Notes & Recommendations
+                    </label>
+                    <textarea name="notes" class="form-control" rows="3" placeholder="Post-treatment instructions, follow-up recommendations..."></textarea>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 fade-in-left">
+                        <label class="form-label">
+                            <i class="fa fa-calendar-check" style="margin-right:6px;"></i>Next Appointment
+                        </label>
+                        <input type="date" name="next_appointment" class="form-control">
+                    </div>
+                    <div class="col-md-6 fade-in-right">
+                        <label class="form-label">
+                            <i class="fa fa-flag" style="margin-right:6px;"></i>Treatment Status
+                        </label>
+                        <select name="status" class="form-select">
+                            <option value="Completed" selected>✓ Completed</option>
+                            <option value="In Progress">⏳ In Progress</option>
+                            <option value="Scheduled">📅 Scheduled</option>
+                            <option value="Cancelled">✗ Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ═══════ X-Ray Upload ═══════ -->
+                <div class="form-section-title mb-3 slide-in">
+                    <i class="fa fa-x-ray"></i> X-Ray & Images
+                </div>
+
+                <div class="mb-4 fade-in">
+                    <label class="form-label">
+                        <i class="fa fa-image" style="margin-right:6px;"></i>X-Ray Image (Optional)
+                    </label>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" name="xray" id="xrayInput" accept="image/*" style="display:none;">
+                        
+                        <div class="upload-content" id="uploadContent">
+                            <div class="upload-icon">
+                                <i class="fa fa-cloud-arrow-up"></i>
+                            </div>
+                            <h4>Drag & Drop X-Ray Image</h4>
+                            <p>or click to browse files</p>
+                            <div class="upload-formats">
+                                <span>JPG</span>
+                                <span>PNG</span>
+                                <span>WEBP</span>
+                                <span>Max 5MB</span>
+                            </div>
+                        </div>
+
+                        <div class="upload-preview" id="uploadPreview" style="display:none;">
+                            <img id="previewImage" src="" alt="X-Ray Preview">
+                            <div class="preview-overlay">
+                                <button type="button" class="preview-btn" onclick="document.getElementById('xrayInput').click()">
+                                    <i class="fa fa-camera"></i> Change
+                                </button>
+                                <button type="button" class="preview-btn danger" onclick="removeXray()">
+                                    <i class="fa fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="file-info" id="fileInfo" style="display:none;">
+                        <i class="fa fa-file-image"></i>
+                        <span id="fileName"></span>
+                        <span id="fileSize" style="margin-left:auto; color:var(--text-secondary);"></span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons fade-in">
+                    <button type="submit" class="btn-submit btn-save">
+                        <i class="fa fa-check"></i> Save Treatment
+                    </button>
+                    <button type="reset" class="add-btn btn-reset" onclick="resetForm()">
+                        <i class="fa fa-rotate-left"></i> Reset
+                    </button>
+                    <a href="/treatments/" class="add-btn btn-cancel">
+                        <i class="fa fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════ Sidebar ═══════════ -->
+    <div class="col-lg-4">
+        <!-- Live Summary Card -->
+        <div class="summary-card animate-in delay-2" id="summaryCard">
+            <div class="summary-header">
+                <div class="summary-icon">
+                    <i class="fa fa-file-medical"></i>
+                </div>
+                <div>
+                    <h4>Treatment Summary</h4>
+                    <p>Live preview</p>
+                </div>
+                <div class="live-dot"></div>
+            </div>
+
+            <div class="summary-body">
+                <div class="summary-row">
+                    <span class="summary-label"><i class="fa fa-user"></i> Patient</span>
+                    <span class="summary-value" id="summaryPatient">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label"><i class="fa fa-user-doctor"></i> Doctor</span>
+                    <span class="summary-value" id="summaryDoctor">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label"><i class="fa fa-calendar"></i> Date</span>
+                    <span class="summary-value" id="summaryDate">—</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label"><i class="fa fa-money-bill"></i> Cost</span>
+                    <span class="summary-value cost" id="summaryCost">0 EGP</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label"><i class="fa fa-image"></i> X-Ray</span>
+                    <span class="summary-value" id="summaryXray">
+                        <i class="fa fa-circle-xmark" style="color:var(--text-secondary);"></i> Not uploaded
+                    </span>
+                </div>
+            </div>
+
+            <div class="summary-footer">
+                <div class="total-cost">
+                    <span>Total Cost</span>
+                    <strong id="totalCost">0 EGP</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="stats-side-card animate-in delay-3">
+            <h5><i class="fa fa-chart-simple"></i> Treatment Stats</h5>
+            <div class="side-stat">
+                <div class="side-stat-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                    <i class="fa fa-tooth"></i>
+                </div>
+                <div>
+                    <h4>{{ total_treatments|default:"0" }}</h4>
+                    <p>Total Treatments</p>
+                </div>
+            </div>
+            <div class="side-stat">
+                <div class="side-stat-icon" style="background:rgba(16,185,129,0.15); color:var(--success);">
+                    <i class="fa fa-calendar-check"></i>
+                </div>
+                <div>
+                    <h4>{{ today_treatments|default:"0" }}</h4>
+                    <p>Today's Treatments</p>
+                </div>
+            </div>
+            <div class="side-stat">
+                <div class="side-stat-icon" style="background:rgba(6,182,212,0.15); color:var(--accent);">
+                    <i class="fa fa-money-bill-trend-up"></i>
+                </div>
+                <div>
+                    <h4>{{ month_revenue|default:"0" }}</h4>
+                    <p>This Month (EGP)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Card -->
+        <div class="tips-card animate-in delay-4">
+            <h5><i class="fa fa-lightbulb"></i> Pro Tips</h5>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Always include detailed diagnosis for better records</span>
+            </div>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Upload X-rays for visual documentation</span>
+            </div>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Set next appointment for follow-up care</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ Styles ═══════════ -->
+<style>
+    /* ═══════ Form Sections ═══════ */
+    .form-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+    }
+
+    .form-section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -1px; left: 0;
+        width: 0; height: 2px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        animation: expand-line 1s ease forwards;
+        animation-delay: 0.5s;
+    }
+
+    @keyframes expand-line {
+        to { width: 100%; }
+    }
+
+    .required {
+        color: var(--danger);
+        font-weight: 700;
+    }
+
+    .selected-info {
+        margin-top: 8px;
+        padding: 8px 12px;
+        background: rgba(16,185,129,0.1);
+        border: 1px solid rgba(16,185,129,0.2);
+        border-radius: 8px;
+        font-size: 12px;
+        color: var(--success);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        animation: slide-in 0.3s ease;
+    }
+
+    /* ═══════ Quick Templates ═══════ */
+    .quick-templates {
+        padding: 12px;
+        background: rgba(15, 23, 42, 0.5);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .templates-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--warning);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .templates-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .template-chip {
+        padding: 5px 10px;
+        background: rgba(99,102,241,0.1);
+        border: 1px solid rgba(99,102,241,0.2);
+        border-radius: 16px;
+        color: var(--text-primary);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .template-chip:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(99,102,241,0.3);
+    }
+
+    /* ═══════ Upload Area ═══════ */
+    .upload-area {
+        border: 2px dashed rgba(99,102,241,0.3);
+        border-radius: 14px;
+        padding: 40px 20px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.3);
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+        border-color: var(--primary);
+        background: rgba(99,102,241,0.05);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(99,102,241,0.15);
+    }
+
+    .upload-area.dragover {
+        animation: pulse-border 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border {
+        0%, 100% { border-color: var(--primary); }
+        50% { border-color: var(--accent); }
+    }
+
+    .upload-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+        margin: 0 auto 16px;
+        box-shadow: 0 8px 24px rgba(99,102,241,0.3);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .upload-content h4 {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 6px;
+    }
+
+    .upload-content p {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin: 0 0 12px;
+    }
+
+    .upload-formats {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .upload-formats span {
+        padding: 4px 10px;
+        background: rgba(99,102,241,0.1);
+        border: 1px solid rgba(99,102,241,0.2);
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--primary-light);
+    }
+
+    /* ═══════ Upload Preview ═══════ */
+    .upload-preview {
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        animation: zoom-in 0.4s ease;
+    }
+
+    @keyframes zoom-in {
+        from { opacity: 0; transform: scale(0.9); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .upload-preview img {
+        width: 100%;
+        max-height: 400px;
+        object-fit: contain;
+        background: #000;
+        border-radius: 14px;
+    }
+
+    .preview-overlay {
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        padding: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .upload-preview:hover .preview-overlay {
+        opacity: 1;
+    }
+
+    .preview-btn {
+        padding: 8px 16px;
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255,255,255,0.3);
+        border-radius: 8px;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .preview-btn:hover {
+        background: rgba(255,255,255,0.3);
+        transform: translateY(-2px);
+    }
+
+    .preview-btn.danger:hover {
+        background: var(--danger);
+        border-color: var(--danger);
+    }
+
+    /* ═══════ File Info ═══════ */
+    .file-info {
+        margin-top: 12px;
+        padding: 10px 14px;
+        background: rgba(16,185,129,0.1);
+        border: 1px solid rgba(16,185,129,0.2);
+        border-radius: 10px;
+        font-size: 12px;
+        color: var(--success);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slide-in 0.3s ease;
+    }
+
+    /* ═══════ Action Buttons ═══════ */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--success), #059669);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-save:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-reset {
+        background: rgba(15,23,42,0.6);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+
+    .btn-cancel {
+        background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.3);
+        color: #f87171;
+    }
+
+    /* ═══════ Summary Card ═══════ */
+    .summary-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        overflow: hidden;
+        position: sticky;
+        top: 90px;
+    }
+
+    .summary-header {
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(6,182,212,0.05));
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        position: relative;
+    }
+
+    .summary-icon {
+        width: 44px; height: 44px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px;
+        color: white;
+    }
+
+    .summary-header h4 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .summary-header p {
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin: 2px 0 0;
+    }
+
+    .live-dot {
+        position: absolute;
+        top: 20px; right: 20px;
+        width: 10px; height: 10px;
+        background: var(--success);
+        border-radius: 50%;
+        animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { 
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            transform: scale(1);
+        }
+        50% { 
+            box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+            transform: scale(1.2);
+        }
+    }
+
+    .summary-body {
+        padding: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .summary-label i {
+        font-size: 11px;
+        color: var(--primary-light);
+    }
+
+    .summary-value {
+        font-size: 13px;
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .summary-value.cost {
+        color: var(--success);
+    }
+
+    .summary-footer {
+        padding: 16px 20px;
+        background: rgba(15, 23, 42, 0.5);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .total-cost {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .total-cost span {
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .total-cost strong {
+        font-size: 20px;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--success), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* ═══════ Stats Side Card ═══════ */
+    .stats-side-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .stats-side-card h5 {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .side-stat {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: rgba(15, 23, 42, 0.5);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .side-stat:hover {
+        border-color: var(--primary);
+        transform: translateX(4px);
+    }
+
+    .side-stat-icon {
+        width: 40px; height: 40px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .side-stat h4 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .side-stat p {
+        font-size: 11px;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    /* ═══════ Tips Card ═══════ */
+    .tips-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .tips-card h5 {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0 0 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tips-card h5 i {
+        color: var(--warning);
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: start;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .tip-item:last-child {
+        border-bottom: none;
+    }
+
+    .tip-item i {
+        color: var(--success);
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    /* ═══════ Animations ═══════ */
+    @keyframes slide-in {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in-left {
+        animation: fadeInLeft 0.6s ease forwards;
+    }
+
+    @keyframes fadeInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .fade-in-right {
+        animation: fadeInRight 0.6s ease forwards;
+    }
+
+    @keyframes fadeInRight {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ═══════ Responsive ═══════ */
+    @media (max-width: 992px) {
+        .summary-card {
+            position: static;
+            margin-top: 20px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-buttons button,
+        .action-buttons a {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .upload-area {
+            padding: 30px 15px;
+        }
+
+        .upload-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+        }
+    }
+</style>
+
+<!-- ═══════════ JavaScript ═══════════ -->
+<script>
+// ═══════ Initialize ═══════
+document.addEventListener('DOMContentLoaded', function() {
+    // Set today's date
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('visitDate').value = today;
+    updateSummaryDate();
+    
+    // Setup event listeners
+    setupEventListeners();
+});
+
+// ═══════ Setup Event Listeners ═══════
+function setupEventListeners() {
+    // Patient select
+    document.getElementById('patientSelect').addEventListener('change', function() {
+        const selected = this.options[this.selectedIndex];
+        const info = document.getElementById('patientInfo');
+        const infoText = document.getElementById('patientInfoText');
+        
+        if (this.value) {
+            document.getElementById('summaryPatient').textContent = selected.text;
+            infoText.textContent = `Selected: ${selected.text}`;
+            info.style.display = 'flex';
+        } else {
+            document.getElementById('summaryPatient').textContent = '—';
+            info.style.display = 'none';
+        }
+    });
+    
+    // Doctor select
+    document.querySelector('select[name="doctor"]').addEventListener('change', function() {
+        const selected = this.options[this.selectedIndex];
+        document.getElementById('summaryDoctor').textContent = 
+            this.value ? selected.text : '—';
+    });
+    
+    // Visit date
+    document.getElementById('visitDate').addEventListener('change', updateSummaryDate);
+    
+    // Cost input
+    document.getElementById('costInput').addEventListener('input', function() {
+        const cost = parseFloat(this.value) || 0;
+        const formatted = cost.toLocaleString() + ' EGP';
+        document.getElementById('summaryCost').textContent = formatted;
+        document.getElementById('totalCost').textContent = formatted;
+    });
+    
+    // X-Ray upload
+    const uploadArea = document.getElementById('uploadArea');
+    const xrayInput = document.getElementById('xrayInput');
+    
+    uploadArea.addEventListener('click', () => xrayInput.click());
+    
+    xrayInput.addEventListener('change', handleFileSelect);
+    
+    // Drag & drop
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            xrayInput.files = files;
+            handleFileSelect();
+        }
+    });
+}
+
+// ═══════ Update Summary Date ═══════
+function updateSummaryDate() {
+    const dateInput = document.getElementById('visitDate');
+    if (dateInput.value) {
+        const date = new Date(dateInput.value);
+        document.getElementById('summaryDate').textContent = 
+            date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+}
+
+// ═══════ Handle File Select ═══════
+function handleFileSelect() {
+    const xrayInput = document.getElementById('xrayInput');
+    const file = xrayInput.files[0];
+    
+    if (file) {
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            alert('Please select an image file');
+            return;
+        }
+        
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File size must be less than 5MB');
+            return;
+        }
+        
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('previewImage').src = e.target.result;
+            document.getElementById('uploadContent').style.display = 'none';
+            document.getElementById('uploadPreview').style.display = 'block';
+            
+            // Show file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileInfo').style.display = 'flex';
+            
+            // Update summary
+            document.getElementById('summaryXray').innerHTML = 
+                '<i class="fa fa-circle-check" style="color:var(--success);"></i> Uploaded';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+// ═══════ Remove X-Ray ═══════
+function removeXray() {
+    document.getElementById('xrayInput').value = '';
+    document.getElementById('uploadContent').style.display = 'block';
+    document.getElementById('uploadPreview').style.display = 'none';
+    document.getElementById('fileInfo').style.display = 'none';
+    document.getElementById('summaryXray').innerHTML = 
+        '<i class="fa fa-circle-xmark" style="color:var(--text-secondary);"></i> Not uploaded';
+}
+
+// ═══════ Format File Size ═══════
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+}
+
+// ═══════ Add Quick Text ═══════
+function addQuickText(fieldName, text) {
+    const textarea = document.querySelector(`textarea[name="${fieldName}"]`);
+    const currentText = textarea.value.trim();
+    
+    if (currentText) {
+        textarea.value = currentText + '\n' + text;
+    } else {
+        textarea.value = text;
+    }
+    
+    // Visual feedback
+    const btn = event.target.closest('.template-chip');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '✓ Added!';
+    btn.style.background = 'var(--success)';
+    btn.style.color = 'white';
+    
+    setTimeout(() => {
+        btn.innerHTML = originalText;
+        btn.style.background = '';
+        btn.style.color = '';
+    }, 1000);
+    
+    // Focus textarea
+    textarea.focus();
+}
+
+// ═══════ Reset Form ═══════
+function resetForm() {
+    setTimeout(() => {
+        // Reset summary
+        document.getElementById('summaryPatient').textContent = '—';
+        document.getElementById('summaryDoctor').textContent = '—';
+        document.getElementById('summaryCost').textContent = '0 EGP';
+        document.getElementById('totalCost').textContent = '0 EGP';
+        document.getElementById('summaryXray').innerHTML = 
+            '<i class="fa fa-circle-xmark" style="color:var(--text-secondary);"></i> Not uploaded';
+        
+        // Reset upload area
+        document.getElementById('uploadContent').style.display = 'block';
+        document.getElementById('uploadPreview').style.display = 'none';
+        document.getElementById('fileInfo').style.display = 'none';
+        
+        // Reset patient info
+        document.getElementById('patientInfo').style.display = 'none';
+        
+        // Set today's date
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('visitDate').value = today;
+        updateSummaryDate();
+    }, 10);
+}
+
+// ═══════ Form Submit Animation ═══════
+document.getElementById('treatmentForm').addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalHTML = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.7';
+    
+    setTimeout(() => {
+        submitBtn.innerHTML = originalHTML;
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+    }, 2000);
+});
+</script>
+
+{% endblock %}

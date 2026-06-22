@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>
+        Add Treatment Plan
+    </h2>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="title"
+            class="form-control mb-3"
+            placeholder="Treatment Name"
+            required>
+
+        <button class="btn btn-primary">
+            Save
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>
+        Prescriptions - {{ patient.full_name }}
+    </h2>
+
+    <hr>
+
+    <table class="table table-bordered">
+
+        <tr>
+            <th>Doctor</th>
+            <th>Medicines</th>
+        </tr>
+
+        {% for p in prescriptions %}
+        <tr>
+            <td>{{ p.doctor.full_name }}</td>
+            <td>{{ p.medicines }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+</div>
+
+{% endblock %}

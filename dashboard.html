@@ -1,0 +1,615 @@
+{% extends 'base.html' %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Upgrade Banner (for free plan) -->
+{% if clinic.plan == 'free' %}
+<div class="upgrade-banner animate-in">
+    <div style="display:flex; align-items:center; gap:16px; flex:1;">
+        <div style="width:56px; height:56px; background:linear-gradient(135deg, #f59e0b, #f97316); border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 8px 20px rgba(245,158,11,0.3);">
+            ⚡
+        </div>
+        <div>
+            <h3 style="font-size:18px; font-weight:800; margin-bottom:4px; color:var(--text-primary);">Upgrade to PRO Plan</h3>
+            <p style="font-size:13px; color:var(--text-secondary); margin:0;">Unlock advanced features, unlimited records, and priority support</p>
+        </div>
+    </div>
+    <a href="/upgrade-plan/" class="upgrade-btn">
+        <i class="fa fa-crown"></i> Upgrade Now
+    </a>
+</div>
+{% endif %}
+
+<!-- Welcome Banner -->
+<div class="welcome-banner animate-in">
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;">
+        <div>
+            <h2>👋 Welcome back, {{ request.user.username|default:"Admin" }}!</h2>
+            <p>Here's what's happening with your clinic today. You have <strong>{{ appointments_count }}</strong> appointments.</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div class="quick-stat-mini">
+                <div class="quick-stat-mini-icon" style="background:rgba(99,102,241,0.2); color:var(--primary-light);">
+                    <i class="fa fa-calendar-check"></i>
+                </div>
+                <div>
+                    <div style="font-size:18px; font-weight:800;">{{ appointments_count }}</div>
+                    <div style="font-size:11px; color:var(--text-secondary);">Today</div>
+                </div>
+            </div>
+            <div class="quick-stat-mini">
+                <div class="quick-stat-mini-icon" style="background:rgba(16,185,129,0.2); color:var(--success);">
+                    <i class="fa fa-dollar-sign"></i>
+                </div>
+                <div>
+                    <div style="font-size:18px; font-weight:800;">{{ total_revenue|floatformat:0 }}</div>
+                    <div style="font-size:11px; color:var(--text-secondary);">Revenue</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:28px;" class="animate-in delay-1">
+    <a href="/add-patient/" class="add-btn add-btn-blue">
+        <i class="fa fa-user-plus"></i> Add Patient
+    </a>
+    <a href="/add-doctor/" class="add-btn add-btn-green">
+        <i class="fa fa-user-doctor"></i> Add Doctor
+    </a>
+    <a href="/add-appointment/" class="add-btn add-btn-orange">
+        <i class="fa fa-calendar-plus"></i> Add Appointment
+    </a>
+    <a href="/add-treatment/" class="add-btn add-btn-red">
+        <i class="fa fa-tooth"></i> Add Treatment
+    </a>
+    <a href="/chatbot/" class="add-btn add-btn-purple">
+        <i class="fa fa-robot"></i> AI Assistant
+    </a>
+</div>
+
+<!-- Stat Cards -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-bottom:32px;">
+    
+    <div class="stat-card sc-blue animate-in delay-1">
+        <div class="sc-header">
+            <div class="sc-label">Total Patients</div>
+            <div class="sc-icon"><i class="fa fa-users"></i></div>
+        </div>
+        <div class="sc-value">{{ patients_count }}</div>
+        <span class="sc-trend up"><i class="fa fa-arrow-up"></i> 12.5%</span>
+        <div class="sc-sub">Total registered</div>
+    </div>
+
+    <div class="stat-card sc-green animate-in delay-2">
+        <div class="sc-header">
+            <div class="sc-label">Active Doctors</div>
+            <div class="sc-icon"><i class="fa fa-user-doctor"></i></div>
+        </div>
+        <div class="sc-value">{{ doctors_count }}</div>
+        <span class="sc-trend up"><i class="fa fa-arrow-up"></i> 5.2%</span>
+        <div class="sc-sub">Medical staff</div>
+    </div>
+
+    <div class="stat-card sc-orange animate-in delay-3">
+        <div class="sc-header">
+            <div class="sc-label">Appointments</div>
+            <div class="sc-icon"><i class="fa fa-calendar-check"></i></div>
+        </div>
+        <div class="sc-value">{{ appointments_count }}</div>
+        <span class="sc-trend up"><i class="fa fa-arrow-up"></i> 8.1%</span>
+        <div class="sc-sub">All time</div>
+    </div>
+
+    <div class="stat-card sc-teal animate-in delay-4">
+        <div class="sc-header">
+            <div class="sc-label">Treatments</div>
+            <div class="sc-icon"><i class="fa fa-tooth"></i></div>
+        </div>
+        <div class="sc-value">{{ treatments_count }}</div>
+        <span class="sc-trend down"><i class="fa fa-arrow-down"></i> 2.3%</span>
+        <div class="sc-sub">Completed</div>
+    </div>
+
+    <div class="stat-card sc-purple animate-in delay-1">
+        <div class="sc-header">
+            <div class="sc-label">Invoices</div>
+            <div class="sc-icon"><i class="fa fa-file-invoice-dollar"></i></div>
+        </div>
+        <div class="sc-value">{{ invoices_count }}</div>
+        <span class="sc-trend up"><i class="fa fa-arrow-up"></i> 15.7%</span>
+        <div class="sc-sub">Total issued</div>
+    </div>
+
+    <div class="stat-card sc-red animate-in delay-2">
+        <div class="sc-header">
+            <div class="sc-label">Total Revenue</div>
+            <div class="sc-icon"><i class="fa fa-dollar-sign"></i></div>
+        </div>
+        <div class="sc-value" style="font-size:28px;">{{ total_revenue|floatformat:0 }}</div>
+        <span class="sc-trend up"><i class="fa fa-arrow-up"></i> 18.9%</span>
+        <div class="sc-sub">EGP • All paid</div>
+    </div>
+
+</div>
+
+<!-- Charts Row -->
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:24px; margin-bottom:28px;">
+    
+    <!-- Revenue Chart -->
+    <div class="chart-card animate-in delay-2">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fa fa-chart-area"></i> Revenue Overview
+            </div>
+            <div class="chart-filter">
+                <button class="active">Year</button>
+                <button>Month</button>
+                <button>Week</button>
+            </div>
+        </div>
+        <div style="height:280px;">
+            <canvas id="revenueChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Treatment Distribution -->
+    <div class="chart-card animate-in delay-3">
+        <div class="chart-header">
+            <div class="chart-title">
+                <i class="fa fa-chart-pie"></i> Treatment Types
+            </div>
+        </div>
+        <div style="height:280px; position:relative;">
+            <canvas id="treatmentChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- Latest Patients + Latest Appointments -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px;">
+    
+    <!-- Latest Patients -->
+    <div class="data-card animate-in delay-3">
+        <div class="data-card-header">
+            <div class="data-card-title">
+                <i class="fa fa-users"></i> New Patients
+            </div>
+            <a href="/patients/" class="view-all">View all <i class="fa fa-arrow-right"></i></a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Gender</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in latest_patients %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="table-avatar sc-blue">
+                                {{ p.full_name|slice:":2"|upper }}
+                            </div>
+                            <a href="/patient/{{ p.id }}/" style="color:var(--text-primary); text-decoration:none; font-weight:600;">
+                                {{ p.full_name }}
+                            </a>
+                        </div>
+                    </td>
+                    <td style="color:var(--text-secondary);">
+                        {% if p.gender == 'Male' %}
+                            <i class="fa fa-mars" style="color:#3b82f6; margin-right:4px;"></i>
+                        {% else %}
+                            <i class="fa fa-venus" style="color:#ec4899; margin-right:4px;"></i>
+                        {% endif %}
+                        {{ p.gender }}
+                    </td>
+                    <td style="color:var(--text-secondary); font-family:monospace;">{{ p.phone|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="color:var(--text-secondary); text-align:center; padding:32px;">
+                        <i class="fa fa-inbox" style="font-size:32px; opacity:0.3; margin-bottom:8px; display:block;"></i>
+                        No patients yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+
+    <!-- Latest Appointments -->
+    <div class="data-card animate-in delay-4">
+        <div class="data-card-header">
+            <div class="data-card-title">
+                <i class="fa fa-calendar"></i> Latest Appointments
+            </div>
+            <a href="/appointments/" class="view-all">View all <i class="fa fa-arrow-right"></i></a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in latest_appointments %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="table-avatar sc-green">
+                                {{ a.patient.full_name|slice:":2"|upper }}
+                            </div>
+                            <span style="font-weight:600;">{{ a.patient.full_name }}</span>
+                        </div>
+                    </td>
+                    <td style="color:var(--text-secondary);">
+                        <i class="fa fa-user-doctor" style="margin-right:6px; opacity:0.6;"></i>
+                        {{ a.doctor.full_name }}
+                    </td>
+                    <td>
+                        {% if a.status == 'Scheduled' %}
+                            <span class="badge-scheduled">
+                                <i class="fa fa-clock" style="margin-right:4px;"></i>Scheduled
+                            </span>
+                        {% elif a.status == 'Completed' %}
+                            <span class="badge-completed">
+                                <i class="fa fa-check" style="margin-right:4px;"></i>Completed
+                            </span>
+                        {% else %}
+                            <span class="badge-cancelled">
+                                <i class="fa fa-times" style="margin-right:4px;"></i>Cancelled
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="color:var(--text-secondary); text-align:center; padding:32px;">
+                        <i class="fa fa-calendar-xmark" style="font-size:32px; opacity:0.3; margin-bottom:8px; display:block;"></i>
+                        No appointments yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+<!-- Latest Invoices + Top Doctors -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:28px;">
+    
+    <!-- Latest Invoices -->
+    <div class="data-card animate-in delay-3">
+        <div class="data-card-header">
+            <div class="data-card-title">
+                <i class="fa fa-file-invoice-dollar"></i> Latest Invoices
+            </div>
+            <a href="/invoices/" class="view-all">View all <i class="fa fa-arrow-right"></i></a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inv in latest_invoices %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="table-avatar sc-orange">
+                                {{ inv.patient.full_name|slice:":2"|upper }}
+                            </div>
+                            <span style="font-weight:600;">{{ inv.patient.full_name }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="color:var(--success); font-weight:700; font-size:14px;">
+                            {{ inv.amount|floatformat:0 }} <span style="font-size:11px; opacity:0.7;">EGP</span>
+                        </span>
+                    </td>
+                    <td>
+                        {% if inv.paid %}
+                            <span class="badge-paid">
+                                <i class="fa fa-check-circle" style="margin-right:4px;"></i>Paid
+                            </span>
+                        {% else %}
+                            <span class="badge-unpaid">
+                                <i class="fa fa-clock" style="margin-right:4px;"></i>Unpaid
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="color:var(--text-secondary); text-align:center; padding:32px;">
+                        <i class="fa fa-file-invoice" style="font-size:32px; opacity:0.3; margin-bottom:8px; display:block;"></i>
+                        No invoices yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Top Doctors -->
+    <div class="data-card animate-in delay-4">
+        <div class="data-card-header">
+            <div class="data-card-title">
+                <i class="fa fa-trophy"></i> Top Doctors
+            </div>
+            <a href="/doctors/" class="view-all">View all <i class="fa fa-arrow-right"></i></a>
+        </div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Specialty</th>
+                    <th>Patients</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doctor in top_doctors %}
+                <tr>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="table-avatar sc-purple">
+                                {{ doctor.full_name|slice:":2"|upper }}
+                            </div>
+                            <div>
+                                <div style="font-weight:600;">{{ doctor.full_name }}</div>
+                                <div style="font-size:11px; color:var(--text-secondary);">
+                                    {% if forloop.counter == 1 %}🥇
+                                    {% elif forloop.counter == 2 %}🥈
+                                    {% elif forloop.counter == 3 %}🥉
+                                    {% else %}#{{ forloop.counter }}{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color:var(--text-secondary); font-size:12px;">
+                        {{ doctor.specialty|default:"General" }}
+                    </td>
+                    <td>
+                        <span style="background:rgba(99,102,241,0.15); color:var(--primary-light); padding:4px 12px; border-radius:20px; font-size:12px; font-weight:700;">
+                            {{ doctor.total_patients }}
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="color:var(--text-secondary); text-align:center; padding:32px;">
+                        <i class="fa fa-user-doctor" style="font-size:32px; opacity:0.3; margin-bottom:8px; display:block;"></i>
+                        No data yet
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Notifications / Activity Feed -->
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const monthlyRevenue = {{ monthly_revenue|safe }};
+
+// Revenue Chart
+const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+const revenueGradient = revenueCtx.createLinearGradient(0, 0, 0, 280);
+revenueGradient.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
+revenueGradient.addColorStop(0.5, 'rgba(99, 102, 241, 0.15)');
+revenueGradient.addColorStop(1, 'rgba(99, 102, 241, 0)');
+
+new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [{
+            label: 'Revenue (EGP)',
+            data: monthlyRevenue,
+            borderColor: '#6366f1',
+            backgroundColor: revenueGradient,
+            borderWidth: 3,
+            pointBackgroundColor: '#6366f1',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            tension: 0.4,
+            fill: true,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                borderColor: 'rgba(99, 102, 241, 0.3)',
+                borderWidth: 1,
+                titleColor: '#f1f5f9',
+                bodyColor: '#94a3b8',
+                padding: 14,
+                cornerRadius: 10,
+                displayColors: false,
+                callbacks: {
+                    label: ctx => `Revenue: ${ctx.parsed.y.toLocaleString()} EGP`
+                }
+            }
+        },
+        scales: {
+            x: {
+                grid: { color: 'rgba(99, 102, 241, 0.08)', drawBorder: false },
+                ticks: { color: '#94a3b8', font: { size: 11, weight: '600' } }
+            },
+            y: {
+                grid: { color: 'rgba(99, 102, 241, 0.08)', drawBorder: false },
+                ticks: {
+                    color: '#94a3b8',
+                    font: { size: 11, weight: '600' },
+                    callback: v => v.toLocaleString()
+                }
+            }
+        },
+        interaction: {
+            intersect: false,
+            mode: 'index'
+        }
+    }
+});
+
+// Treatment Chart
+const treatmentCtx = document.getElementById('treatmentChart').getContext('2d');
+new Chart(treatmentCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Cleaning', 'Filling', 'Root Canal', 'Extraction', 'Whitening', 'Other'],
+        datasets: [{
+            data: [35, 25, 18, 12, 7, 3],
+            backgroundColor: [
+                '#6366f1',
+                '#06b6d4',
+                '#10b981',
+                '#f59e0b',
+                '#ef4444',
+                '#a855f7'
+            ],
+            borderWidth: 0,
+            hoverOffset: 15
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    color: '#94a3b8',
+                    padding: 12,
+                    font: { size: 11, weight: '600' },
+                    usePointStyle: true,
+                    pointStyle: 'circle'
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(15, 23, 42, 0.95)',
+                borderColor: 'rgba(99, 102, 241, 0.3)',
+                borderWidth: 1,
+                titleColor: '#f1f5f9',
+                bodyColor: '#94a3b8',
+                padding: 12,
+                cornerRadius: 10,
+                callbacks: {
+                    label: ctx => ` ${ctx.label}: ${ctx.parsed}%`
+                }
+            }
+        }
+    }
+});
+
+// Chart Filter Buttons
+document.querySelectorAll('.chart-filter button').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+</script>
+
+<style>
+/* Additional styles for this page */
+.upgrade-banner {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(249, 115, 22, 0.1));
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+.upgrade-btn {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: white;
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+.upgrade-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+}
+
+.add-btn-purple {
+    background: linear-gradient(135deg, #a855f7, #d946ef);
+    color: white;
+}
+
+.quick-stat-mini {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 12px 18px;
+    transition: all 0.3s ease;
+}
+
+.quick-stat-mini:hover {
+    background: rgba(255, 255, 255, 0.08);
+    transform: translateY(-2px);
+}
+
+.quick-stat-mini-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+@media (max-width: 1024px) {
+    div[style*="grid-template-columns:2fr 1fr"],
+    div[style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+</style>
+{% endblock %}

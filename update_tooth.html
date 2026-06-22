@@ -1,0 +1,990 @@
+{% extends 'base.html' %}
+{% block page_title %}Update Tooth #{{ tooth.tooth_number }}{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2>
+                <i class="fa fa-tooth" style="color:var(--primary-light); margin-right:10px;"></i>
+                Update Tooth #{{ tooth.tooth_number }}
+            </h2>
+            <p>
+                <i class="fa fa-user" style="margin-right:6px;"></i>
+                Patient: <strong>{{ tooth.patient.full_name }}</strong>
+                <span style="margin:0 10px; color:var(--text-secondary);">|</span>
+                <i class="fa fa-calendar" style="margin-right:6px;"></i>
+                Age: <strong>{{ tooth.patient.birth_date|timesince }}</strong>
+            </p>
+        </div>
+        <a href="{% url 'patient_profile' tooth.patient.id %}" class="add-btn add-btn-orange">
+            <i class="fa fa-arrow-left"></i> Back to Patient
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- ═══════════ Main Form ═══════════ -->
+    <div class="col-lg-8">
+        <div class="form-card animate-in delay-1">
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- ═══════ Tooth Information ═══════ -->
+                <div class="form-section-title mb-3">
+                    <i class="fa fa-info-circle"></i> Tooth Information
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="fa fa-tooth" style="margin-right:6px;"></i>
+                            Tooth Number
+                        </label>
+                        <div class="tooth-number-display">
+                            <span class="tooth-number-badge">
+                                #{{ tooth.tooth_number }}
+                            </span>
+                            <span class="tooth-position">
+                                {% if tooth.tooth_number <= 16 %}
+                                    Upper
+                                {% else %}
+                                    Lower
+                                {% endif %}
+                                {% if tooth.tooth_number <= 8 or tooth.tooth_number > 24 %}
+                                    Right
+                                {% else %}
+                                    Left
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            <i class="fa fa-flag" style="margin-right:6px;"></i>
+                            Current Status
+                        </label>
+                        <div class="current-status-display">
+                            <span class="status-badge {% if tooth.status == 'Healthy' %}healthy{% elif tooth.status == 'Filling' %}filling{% elif tooth.status == 'Root Canal' %}root-canal{% else %}extraction{% endif %}">
+                                <i class="fa fa-circle"></i>
+                                {{ tooth.status }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ═══════ Status Selection ═══════ -->
+                <div class="form-section-title mb-3">
+                    <i class="fa fa-sliders-h"></i> Update Status
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fa fa-flag" style="margin-right:6px;"></i>
+                        New Status <span class="required">*</span>
+                    </label>
+                    
+                    <div class="status-grid">
+                        {% for status in status_options %}
+                        <label class="status-option {% if tooth.status == status %}active{% endif %}">
+                            <input 
+                                type="radio" 
+                                name="status" 
+                                value="{{ status }}"
+                                {% if tooth.status == status %}checked{% endif %}
+                                required
+                            >
+                            <div class="status-card">
+                                <div class="status-icon">
+                                    {% if status == 'Healthy' %}
+                                        <i class="fa fa-circle-check" style="color:#10b981;"></i>
+                                    {% elif status == 'Filling' %}
+                                        <i class="fa fa-fill-drip" style="color:#6366f1;"></i>
+                                    {% elif status == 'Root Canal' %}
+                                        <i class="fa fa-tooth" style="color:#f59e0b;"></i>
+                                    {% elif status == 'Extraction' %}
+                                        <i class="fa fa-trash-can" style="color:#ef4444;"></i>
+                                    {% elif status == 'Crown' %}
+                                        <i class="fa fa-crown" style="color:#8b5cf6;"></i>
+                                    {% elif status == 'Cleaning' %}
+                                        <i class="fa fa-sparkles" style="color:#06b6d4;"></i>
+                                    {% elif status == 'Whitening' %}
+                                        <i class="fa fa-star" style="color:#ec4899;"></i>
+                                    {% elif status == 'Implant' %}
+                                        <i class="fa fa-screwdriver-wrench" style="color:#f97316;"></i>
+                                    {% else %}
+                                        <i class="fa fa-circle-question" style="color:#94a3b8;"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="status-name">{{ status }}</div>
+                                <div class="status-check">
+                                    <i class="fa fa-circle-check"></i>
+                                </div>
+                            </div>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- ═══════ Notes ═══════ -->
+                <div class="form-section-title mb-3">
+                    <i class="fa fa-note-sticky"></i> Notes & Observations
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">
+                        <i class="fa fa-pencil" style="margin-right:6px;"></i>
+                        Treatment Notes
+                    </label>
+                    <textarea 
+                        name="notes" 
+                        class="form-control" 
+                        rows="5"
+                        placeholder="Enter detailed notes about the treatment, condition, and recommendations..."
+                    >{{ tooth.notes }}</textarea>
+                    
+                    <div class="quick-notes mt-2">
+                        <span class="quick-notes-label">
+                            <i class="fa fa-bolt"></i> Quick Templates:
+                        </span>
+                        <button type="button" class="quick-note-btn" onclick="addNote('No issues found. Tooth is healthy.', this)">
+                            ✅ Healthy
+                        </button>
+                        <button type="button" class="quick-note-btn" onclick="addNote('Composite filling placed. Patient advised to avoid hard foods.', this)">
+                            🦷 Filling
+                        </button>
+                        <button type="button" class="quick-note-btn" onclick="addNote('Root canal treatment completed. Follow-up in 2 weeks.', this)">
+                            🔧 Root Canal
+                        </button>
+                        <button type="button" class="quick-note-btn" onclick="addNote('Tooth extracted successfully. Prescribed antibiotics and pain relief.', this)">
+                            🗑️ Extraction
+                        </button>
+                        <button type="button" class="quick-note-btn" onclick="addNote('Crown placed successfully. Patient scheduled for checkup in 1 month.', this)">
+                            👑 Crown
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ═══════ Treatment History ═══════ -->
+                {% if tooth.history.exists %}
+                <div class="form-section-title mb-3">
+                    <i class="fa fa-clock-rotate-left"></i> Treatment History
+                </div>
+
+                <div class="history-timeline mb-4">
+                    {% for treatment in tooth.history.all|slice:":5" %}
+                    <div class="history-item">
+                        <div class="history-dot"></div>
+                        <div class="history-content">
+                            <div class="history-header">
+                                <span class="history-type">{{ treatment.treatment_type }}</span>
+                                <span class="history-date">{{ treatment.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            {% if treatment.notes %}
+                            <p class="history-notes">{{ treatment.notes }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- ═══════ Action Buttons ═══════ -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn-submit btn-save">
+                        <i class="fa fa-check"></i> Save Changes
+                    </button>
+                    <button type="reset" class="add-btn btn-reset" onclick="resetForm()">
+                        <i class="fa fa-rotate-left"></i> Reset
+                    </button>
+                    <a href="{% url 'patient_profile' tooth.patient.id %}" class="add-btn btn-cancel">
+                        <i class="fa fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════ Sidebar ═══════════ -->
+    <div class="col-lg-4">
+        <!-- Tooth Diagram -->
+        <div class="tooth-diagram-card animate-in delay-2">
+            <h5><i class="fa fa-tooth"></i> Dental Chart</h5>
+            <div class="tooth-diagram">
+                <div class="jaw upper-jaw">
+                    <div class="jaw-label">Upper</div>
+                    <div class="teeth-row">
+                        {% for num in upper_teeth_range %}
+                            <div class="tooth-mini {% if num == tooth.tooth_number %}active{% endif %}">
+                                {{ num }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="jaw lower-jaw">
+                    <div class="jaw-label">Lower</div>
+                    <div class="teeth-row">
+                        {% for num in lower_teeth_range %}
+                            <div class="tooth-mini {% if num == tooth.tooth_number %}active{% endif %}">
+                                {{ num }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="tooth-legend">
+                <span><span class="legend-dot active"></span> Current Tooth</span>
+                <span><span class="legend-dot healthy"></span> Healthy</span>
+                <span><span class="legend-dot treatment"></span> Treated</span>
+            </div>
+        </div>
+
+        <!-- Patient Info -->
+        <div class="patient-side-card animate-in delay-3">
+            <h5><i class="fa fa-user"></i> Patient Information</h5>
+            <div class="side-info-row">
+                <span class="side-label">Name</span>
+                <span class="side-value">{{ tooth.patient.full_name }}</span>
+            </div>
+            <div class="side-info-row">
+                <span class="side-label">Gender</span>
+                <span class="side-value">
+                    {% if tooth.patient.gender == 'Male' %}
+                        <i class="fa fa-mars" style="color:#3b82f6;"></i> Male
+                    {% else %}
+                        <i class="fa fa-venus" style="color:#ec4899;"></i> Female
+                    {% endif %}
+                </span>
+            </div>
+            <div class="side-info-row">
+                <span class="side-label">Age</span>
+                <span class="side-value">{{ tooth.patient.birth_date|timesince }}</span>
+            </div>
+            <div class="side-info-row">
+                <span class="side-label">Phone</span>
+                <span class="side-value">{{ tooth.patient.phone }}</span>
+            </div>
+            <a href="{% url 'patient_profile' tooth.patient.id %}" class="view-full-profile">
+                View Full Profile <i class="fa fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="tips-card animate-in delay-4">
+            <h5><i class="fa fa-lightbulb"></i> Quick Tips</h5>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Always update the tooth status after treatment</span>
+            </div>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Add detailed notes for future reference</span>
+            </div>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Take X-rays before and after treatment</span>
+            </div>
+            <div class="tip-item">
+                <i class="fa fa-check-circle"></i>
+                <span>Schedule follow-up appointments when needed</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ Styles ═══════════ -->
+<style>
+    /* ═══════ Form Sections ═══════ */
+    .form-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+    }
+
+    .form-section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        animation: expand-line 1s ease forwards;
+        animation-delay: 0.5s;
+    }
+
+    @keyframes expand-line {
+        to { width: 100%; }
+    }
+
+    .required {
+        color: var(--danger);
+        font-weight: 700;
+    }
+
+    /* ═══════ Tooth Number Display ═══════ */
+    .tooth-number-display {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .tooth-number-badge {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--primary-light);
+        background: rgba(99, 102, 241, 0.15);
+        padding: 4px 16px;
+        border-radius: 8px;
+    }
+
+    .tooth-position {
+        font-size: 13px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .current-status-display {
+        padding: 12px 16px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .status-badge i {
+        font-size: 8px;
+    }
+
+    .status-badge.healthy {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+    }
+
+    .status-badge.filling {
+        background: rgba(99, 102, 241, 0.15);
+        color: #6366f1;
+    }
+
+    .status-badge.root-canal {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+    }
+
+    .status-badge.extraction {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+    }
+
+    /* ═══════ Status Grid ═══════ */
+    .status-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+    }
+
+    .status-option {
+        cursor: pointer;
+    }
+
+    .status-option input {
+        display: none;
+    }
+
+    .status-card {
+        padding: 12px 8px;
+        background: rgba(15, 23, 42, 0.6);
+        border: 2px solid var(--border-color);
+        border-radius: 12px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .status-option:hover .status-card {
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .status-option.active .status-card {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.1);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    }
+
+    .status-option.active .status-check {
+        display: block;
+    }
+
+    .status-check {
+        display: none;
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        color: var(--primary);
+        font-size: 18px;
+    }
+
+    .status-icon {
+        font-size: 24px;
+        margin-bottom: 6px;
+    }
+
+    .status-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    /* ═══════ Quick Notes ═══════ */
+    .quick-notes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+        padding: 10px;
+        background: rgba(15, 23, 42, 0.5);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    .quick-notes-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .quick-note-btn {
+        padding: 4px 12px;
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 16px;
+        color: var(--text-primary);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .quick-note-btn:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    /* ═══════ History Timeline ═══════ */
+    .history-timeline {
+        position: relative;
+        padding-left: 24px;
+    }
+
+    .history-timeline::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--border-color);
+    }
+
+    .history-item {
+        position: relative;
+        margin-bottom: 16px;
+        padding-left: 16px;
+    }
+
+    .history-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .history-dot {
+        position: absolute;
+        left: -21px;
+        top: 4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--primary);
+        border: 2px solid var(--bg-dark);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .history-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .history-type {
+        font-weight: 700;
+        color: var(--text-primary);
+        font-size: 13px;
+    }
+
+    .history-date {
+        font-size: 11px;
+        color: var(--text-secondary);
+    }
+
+    .history-notes {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin: 4px 0 0;
+        line-height: 1.6;
+    }
+
+    /* ═══════ Action Buttons ═══════ */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--success), #059669);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-save:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-reset {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+
+    .btn-reset:hover {
+        background: rgba(15, 23, 42, 0.8);
+        color: var(--text-primary);
+    }
+
+    .btn-cancel {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #f87171;
+    }
+
+    .btn-cancel:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    /* ═══════ Tooth Diagram Card ═══════ */
+    .tooth-diagram-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .tooth-diagram-card h5 {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tooth-diagram {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .jaw {
+        background: rgba(15, 23, 42, 0.5);
+        border-radius: 12px;
+        padding: 12px;
+    }
+
+    .jaw-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+
+    .teeth-row {
+        display: flex;
+        justify-content: center;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+
+    .tooth-mini {
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        transition: all 0.3s ease;
+    }
+
+    .tooth-mini.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3);
+        transform: scale(1.1);
+    }
+
+    .tooth-mini:hover {
+        border-color: var(--primary-light);
+        transform: scale(1.05);
+    }
+
+    .tooth-legend {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        margin-top: 12px;
+        flex-wrap: wrap;
+    }
+
+    .tooth-legend span {
+        font-size: 11px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .legend-dot.active {
+        background: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+    }
+
+    .legend-dot.healthy {
+        background: #10b981;
+    }
+
+    .legend-dot.treatment {
+        background: #f59e0b;
+    }
+
+    /* ═══════ Patient Side Card ═══════ */
+    .patient-side-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+
+    .patient-side-card h5 {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .side-info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .side-info-row:last-child {
+        border-bottom: none;
+    }
+
+    .side-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 600;
+    }
+
+    .side-value {
+        font-size: 13px;
+        color: var(--text-primary);
+        font-weight: 600;
+    }
+
+    .view-full-profile {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+        color: var(--primary-light);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .view-full-profile:hover {
+        color: var(--accent);
+        gap: 10px;
+    }
+
+    /* ═══════ Tips Card ═══════ */
+    .tips-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .tips-card h5 {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tips-card h5 i {
+        color: var(--warning);
+    }
+
+    .tip-item {
+        display: flex;
+        align-items: start;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 12px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .tip-item:last-child {
+        border-bottom: none;
+    }
+
+    .tip-item i {
+        color: var(--success);
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    /* ═══════ Animations ═══════ */
+    @keyframes slide-in {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .slide-in {
+        animation: slide-in 0.4s ease forwards;
+    }
+
+    .fade-in-left {
+        animation: fadeInLeft 0.6s ease forwards;
+    }
+
+    @keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .fade-in-right {
+        animation: fadeInRight 0.6s ease forwards;
+    }
+
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    /* ═══════ Responsive ═══════ */
+    @media (max-width: 992px) {
+        .status-grid {
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        }
+
+        .teeth-row {
+            gap: 2px;
+        }
+
+        .tooth-mini {
+            width: 22px;
+            height: 22px;
+            font-size: 8px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-buttons button,
+        .action-buttons a {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .status-grid {
+            grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+        }
+
+        .status-name {
+            font-size: 10px;
+        }
+
+        .status-icon {
+            font-size: 18px;
+        }
+    }
+</style>
+
+<!-- ═══════════ JavaScript ═══════════ -->
+<script>
+    // ═══════ Add Quick Note ═══════
+    function addNote(text, btn) {
+        const textarea = document.querySelector('textarea[name="notes"]');
+        const currentText = textarea.value.trim();
+        
+        if (currentText) {
+            textarea.value = currentText + '\n' + text;
+        } else {
+            textarea.value = text;
+        }
+        
+        // Visual feedback
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '✅ Added!';
+        btn.style.background = 'var(--success)';
+        btn.style.color = 'white';
+        
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.style.background = '';
+            btn.style.color = '';
+        }, 1000);
+        
+        textarea.focus();
+    }
+
+    // ═══════ Reset Form ═══════
+    function resetForm() {
+        const form = document.querySelector('form');
+        form.reset();
+        document.querySelector('textarea[name="notes"]').value = '{{ tooth.notes }}';
+        
+        // Reset active status
+        document.querySelectorAll('.status-option').forEach(opt => {
+            opt.classList.remove('active');
+        });
+        
+        const currentStatus = '{{ tooth.status }}';
+        document.querySelectorAll('.status-option input').forEach(input => {
+            if (input.value === currentStatus) {
+                input.checked = true;
+                input.closest('.status-option').classList.add('active');
+            }
+        });
+        
+        messages.success('Form reset successfully!');
+    }
+
+    // ═══════ Status Selection ═══════
+    document.querySelectorAll('.status-option input').forEach(input => {
+        input.addEventListener('change', function() {
+            document.querySelectorAll('.status-option').forEach(opt => {
+                opt.classList.remove('active');
+            });
+            this.closest('.status-option').classList.add('active');
+        });
+    });
+
+    // ═══════ Form Submit Animation ═══════
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalHTML = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = '0.7';
+        
+        setTimeout(() => {
+            submitBtn.innerHTML = originalHTML;
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+        }, 3000);
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+{% block page_title %}Add Appointment{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2><i class="fa fa-calendar-plus" style="color:var(--primary-light); margin-right:10px;"></i>Add Appointment</h2>
+            <p>Schedule a new appointment for your patient</p>
+        </div>
+        <a href="/appointments/" class="add-btn add-btn-orange">
+            <i class="fa fa-arrow-left"></i> Back to Appointments
+        </a>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="form-card animate-in delay-1" style="max-width:700px;">
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Patient Selection -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-user" style="margin-right:6px;"></i>Patient
+            </label>
+            <select name="patient" class="form-select" required>
+                <option value="">Select a patient...</option>
+                {% for patient in patients %}
+                <option value="{{ patient.id }}">
+                    {{ patient.full_name }} {% if patient.phone %}({{ patient.phone }}){% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Doctor Selection -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-user-doctor" style="margin-right:6px;"></i>Doctor
+            </label>
+            <select name="doctor" class="form-select" required>
+                <option value="">Select a doctor...</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.id }}">
+                    {{ doctor.full_name }} {% if doctor.specialty %}- {{ doctor.specialty }}{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Date & Time Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-calendar" style="margin-right:6px;"></i>Date & Time
+                </label>
+                <input 
+                    type="datetime-local" 
+                    name="appointment_date" 
+                    class="form-control" 
+                    required>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-clock" style="margin-right:6px;"></i>Duration
+                </label>
+                <select name="duration" class="form-select">
+                    <option value="15">15 minutes</option>
+                    <option value="30" selected>30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 hour</option>
+                    <option value="90">1.5 hours</option>
+                    <option value="120">2 hours</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Status -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-flag" style="margin-right:6px;"></i>Status
+            </label>
+            <select name="status" class="form-select">
+                <option value="Scheduled" selected>Scheduled</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Pending">Pending</option>
+            </select>
+        </div>
+
+        <!-- Notes -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-note-sticky" style="margin-right:6px;"></i>Notes (Optional)
+            </label>
+            <textarea 
+                name="notes" 
+                class="form-control" 
+                rows="3" 
+                placeholder="Add any special notes or instructions..."></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <button type="submit" class="btn-submit">
+                <i class="fa fa-check"></i> Save Appointment
+            </button>
+            <a href="/appointments/" class="add-btn" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-color); color:var(--text-secondary);">
+                <i class="fa fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Quick Info Card -->
+<div class="row g-3 mt-4">
+    <div class="col-md-4 animate-in delay-2">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                <i class="fa fa-calendar-check"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ today_appointments|default:"0" }}</h4>
+                <p>Today's Appointments</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-3">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(16,185,129,0.15); color:var(--success);">
+                <i class="fa fa-clock"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ pending_appointments|default:"0" }}</h4>
+                <p>Pending</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-4">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(6,182,212,0.15); color:var(--accent);">
+                <i class="fa fa-user-doctor"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ doctors|length }}</h4>
+                <p>Available Doctors</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

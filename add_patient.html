@@ -1,0 +1,722 @@
+{% extends 'base.html' %}
+{% block page_title %}Add Patient{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2><i class="fa fa-user-plus" style="color:var(--primary-light); margin-right:10px;"></i>Add New Patient</h2>
+            <p>Register a new patient to your clinic system</p>
+        </div>
+        <a href="/patients/" class="add-btn add-btn-orange">
+            <i class="fa fa-arrow-left"></i> Back to Patients
+        </a>
+    </div>
+</div>
+
+<!-- Main Form -->
+<div class="form-card animate-in delay-1">
+    <form method="POST" id="patientForm">
+        {% csrf_token %}
+
+        <!-- Patient Profile Preview -->
+        <div class="patient-preview mb-4 slide-down">
+            <div class="patient-avatar-preview" id="avatarPreview">
+                <i class="fa fa-user"></i>
+            </div>
+            <div style="flex:1;">
+                <h4 style="font-size:16px; font-weight:700; margin-bottom:4px;">Patient Profile</h4>
+                <p style="font-size:13px; color:var(--text-secondary); margin:0;">
+                    Fill in the details below to create the patient's medical record
+                </p>
+            </div>
+            <div class="preview-badge" id="previewBadge">
+                <i class="fa fa-circle-plus"></i> New
+            </div>
+        </div>
+
+        <!-- ═══════════ Personal Information ═══════════ -->
+        <div class="form-section-title mb-3 fade-in">
+            <i class="fa fa-id-card"></i> Personal Information
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 fade-in-left">
+                <label class="form-label">
+                    <i class="fa fa-user" style="margin-right:6px;"></i>Full Name <span class="required">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    name="full_name" 
+                    class="form-control" 
+                    placeholder="e.g. Ahmed Mohamed Ali"
+                    required
+                    id="patientName">
+            </div>
+            <div class="col-md-3 fade-in-right">
+                <label class="form-label">
+                    <i class="fa fa-venus-mars" style="margin-right:6px;"></i>Gender <span class="required">*</span>
+                </label>
+                <select name="gender" class="form-select" required id="genderSelect">
+                    <option value="">Select...</option>
+                    <option value="Male">👨 Male</option>
+                    <option value="Female">👩 Female</option>
+                </select>
+            </div>
+            <div class="col-md-3 fade-in-right">
+                <label class="form-label">
+                    <i class="fa fa-cake-candles" style="margin-right:6px;"></i>Birth Date
+                </label>
+                <input 
+                    type="date" 
+                    name="birth_date" 
+                    class="form-control"
+                    id="birthDate"
+                    max="">
+            </div>
+        </div>
+
+        <!-- Age Display (auto-calculated) -->
+        <div class="age-display mb-4" id="ageDisplay" style="display:none;">
+            <i class="fa fa-clock"></i>
+            <span>Age: <strong id="ageValue">0</strong> years old</span>
+        </div>
+
+        <!-- ═══════════ Contact Information ═══════════ -->
+        <div class="form-section-title mb-3 fade-in">
+            <i class="fa fa-address-book"></i> Contact Information
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 fade-in-left">
+                <label class="form-label">
+                    <i class="fa fa-phone" style="margin-right:6px;"></i>Phone Number <span class="required">*</span>
+                </label>
+                <input 
+                    type="tel" 
+                    name="phone" 
+                    class="form-control" 
+                    placeholder="+20 1XX XXX XXXX"
+                    required>
+            </div>
+            <div class="col-md-6 fade-in-right">
+                <label class="form-label">
+                    <i class="fa fa-envelope" style="margin-right:6px;"></i>Email Address
+                </label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    class="form-control" 
+                    placeholder="patient@email.com">
+            </div>
+        </div>
+
+        <div class="mb-4 fade-in">
+            <label class="form-label">
+                <i class="fa fa-location-dot" style="margin-right:6px;"></i>Address
+            </label>
+            <textarea 
+                name="address" 
+                class="form-control" 
+                rows="2" 
+                placeholder="Street, City, Governorate..."></textarea>
+        </div>
+
+        <!-- ═══════════ Medical Information ═══════════ -->
+        <div class="form-section-title mb-3 fade-in">
+            <i class="fa fa-heart-pulse"></i> Medical Information
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4 fade-in-left">
+                <label class="form-label">
+                    <i class="fa fa-droplet" style="margin-right:6px;"></i>Blood Type
+                </label>
+                <select name="blood_type" class="form-select">
+                    <option value="">Unknown</option>
+                    <option value="A+">A+</option>
+                    <option value="A-">A-</option>
+                    <option value="B+">B+</option>
+                    <option value="B-">B-</option>
+                    <option value="AB+">AB+</option>
+                    <option value="AB-">AB-</option>
+                    <option value="O+">O+</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+            <div class="col-md-4 fade-in">
+                <label class="form-label">
+                    <i class="fa fa-id-card" style="margin-right:6px;"></i>National ID
+                </label>
+                <input 
+                    type="text" 
+                    name="national_id" 
+                    class="form-control" 
+                    placeholder="National ID number">
+            </div>
+            <div class="col-md-4 fade-in-right">
+                <label class="form-label">
+                    <i class="fa fa-shield-halved" style="margin-right:6px;"></i>Insurance Number
+                </label>
+                <input 
+                    type="text" 
+                    name="insurance_number" 
+                    class="form-control" 
+                    placeholder="Insurance # (if any)">
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 fade-in-left">
+                <label class="form-label">
+                    <i class="fa fa-triangle-exclamation" style="margin-right:6px; color:var(--danger);"></i>Allergies
+                </label>
+                <textarea 
+                    name="allergies" 
+                    class="form-control" 
+                    rows="2" 
+                    placeholder="e.g. Penicillin, Latex, Peanuts..."></textarea>
+            </div>
+            <div class="col-md-6 fade-in-right">
+                <label class="form-label">
+                    <i class="fa fa-notes-medical" style="margin-right:6px; color:var(--warning);"></i>Chronic Diseases
+                </label>
+                <textarea 
+                    name="chronic_diseases" 
+                    class="form-control" 
+                    rows="2" 
+                    placeholder="e.g. Diabetes, Hypertension, Asthma..."></textarea>
+            </div>
+        </div>
+
+        <!-- ═══════════ Emergency Contact ═══════════ -->
+        <div class="form-section-title mb-3 fade-in">
+            <i class="fa fa-phone-volume"></i> Emergency Contact
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 fade-in-left">
+                <label class="form-label">
+                    <i class="fa fa-user-group" style="margin-right:6px;"></i>Contact Name
+                </label>
+                <input 
+                    type="text" 
+                    name="emergency_name" 
+                    class="form-control" 
+                    placeholder="e.g. Father, Mother, Spouse...">
+            </div>
+            <div class="col-md-6 fade-in-right">
+                <label class="form-label">
+                    <i class="fa fa-phone" style="margin-right:6px;"></i>Contact Phone
+                </label>
+                <input 
+                    type="tel" 
+                    name="emergency_phone" 
+                    class="form-control" 
+                    placeholder="+20 1XX XXX XXXX">
+            </div>
+        </div>
+
+        <!-- ═══════════ Additional Notes ═══════════ -->
+        <div class="form-section-title mb-3 fade-in">
+            <i class="fa fa-note-sticky"></i> Additional Notes
+        </div>
+
+        <div class="mb-4 fade-in">
+            <label class="form-label">
+                <i class="fa fa-file-lines" style="margin-right:6px;"></i>Notes (Optional)
+            </label>
+            <textarea 
+                name="notes" 
+                class="form-control" 
+                rows="3" 
+                placeholder="Any additional information about the patient..."></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons fade-in">
+            <button type="submit" class="btn-submit btn-save">
+                <i class="fa fa-check"></i> Save Patient
+            </button>
+            <button type="button" class="btn-submit btn-save-continue" id="saveAndContinue">
+                <i class="fa fa-check-double"></i> Save & Add Another
+            </button>
+            <button type="reset" class="add-btn btn-reset">
+                <i class="fa fa-rotate-left"></i> Reset
+            </button>
+            <a href="/patients/" class="add-btn btn-cancel">
+                <i class="fa fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Quick Info Cards -->
+<div class="row g-3 mt-4">
+    <div class="col-md-4 animate-in delay-2">
+        <div class="info-card pulse-card">
+            <div class="info-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                <i class="fa fa-users"></i>
+            </div>
+            <div class="info-content">
+                <h4>{{ total_patients|default:"0" }}</h4>
+                <p>Total Patients</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-3">
+        <div class="info-card pulse-card">
+            <div class="info-icon" style="background:rgba(16,185,129,0.15); color:var(--success);">
+                <i class="fa fa-user-plus"></i>
+            </div>
+            <div class="info-content">
+                <h4>{{ new_this_month|default:"0" }}</h4>
+                <p>New This Month</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-4">
+        <div class="info-card pulse-card">
+            <div class="info-icon" style="background:rgba(6,182,212,0.15); color:var(--accent);">
+                <i class="fa fa-chart-line"></i>
+            </div>
+            <div class="info-content">
+                <h4>{{ growth_rate|default:"0" }}%</h4>
+                <p>Monthly Growth</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Styles & Animations -->
+<style>
+    /* ═══════════ Patient Preview ═══════════ */
+    .patient-preview {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(6, 182, 212, 0.05));
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 16px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .patient-preview::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+        animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { left: -100%; }
+        100% { left: 100%; }
+    }
+
+    .patient-avatar-preview {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: white;
+        box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+        flex-shrink: 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        z-index: 1;
+    }
+
+    .patient-avatar-preview:hover {
+        transform: scale(1.05) rotate(-3deg);
+        box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
+    }
+
+    .preview-badge {
+        background: linear-gradient(135deg, var(--success), #059669);
+        color: white;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        animation: pulse-badge 2s ease-in-out infinite;
+        z-index: 1;
+    }
+
+    @keyframes pulse-badge {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+        50% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+
+    /* ═══════════ Form Sections ═══════════ */
+    .form-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary-light);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+    }
+
+    .form-section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -1px; left: 0;
+        width: 0; height: 2px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        animation: expand-line 1s ease forwards;
+        animation-delay: 0.5s;
+    }
+
+    @keyframes expand-line {
+        to { width: 100%; }
+    }
+
+    .required {
+        color: var(--danger);
+        font-weight: 700;
+    }
+
+    /* ═══════════ Age Display ═══════════ */
+    .age-display {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.2);
+        border-radius: 10px;
+        padding: 12px 16px;
+        color: var(--primary-light);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        animation: slide-in 0.4s ease;
+    }
+
+    @keyframes slide-in {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════ Action Buttons ═══════════ */
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--success), #059669);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-save:hover {
+        background: linear-gradient(135deg, #059669, #047857);
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5);
+    }
+
+    .btn-save-continue {
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-save-continue:hover {
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-reset {
+        background: rgba(15, 23, 42, 0.6);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+    }
+
+    .btn-reset:hover {
+        background: rgba(15, 23, 42, 0.8);
+        color: var(--text-primary);
+    }
+
+    .btn-cancel {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #f87171;
+    }
+
+    .btn-cancel:hover {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+
+    /* ═══════════ Info Cards ═══════════ */
+    .info-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .info-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .info-content h4 {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin: 0;
+    }
+
+    .info-content p {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .pulse-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pulse-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%;
+        width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.05), transparent);
+        animation: shimmer 4s infinite;
+    }
+
+    /* ═══════════ Animations ═══════════ */
+    .slide-down {
+        animation: slideDown 0.6s ease forwards;
+    }
+
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.6s ease forwards;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .fade-in-left {
+        animation: fadeInLeft 0.6s ease forwards;
+    }
+
+    @keyframes fadeInLeft {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    .fade-in-right {
+        animation: fadeInRight 0.6s ease forwards;
+    }
+
+    @keyframes fadeInRight {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* Staggered delays for form fields */
+    .form-card .row:nth-child(1) .col-md-6 { animation-delay: 0.1s; }
+    .form-card .row:nth-child(1) .col-md-3 { animation-delay: 0.2s; }
+    .form-card .row:nth-child(2) .col-md-6 { animation-delay: 0.3s; }
+    .form-card .row:nth-child(3) .col-md-4 { animation-delay: 0.4s; }
+
+    /* ═══════════ Input Focus Animation ═══════════ */
+    .form-control:focus, .form-select:focus {
+        transform: translateY(-1px);
+        transition: all 0.3s ease;
+    }
+
+    /* ═══════════ Responsive ═══════════ */
+    @media (max-width: 768px) {
+        .patient-preview {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-buttons button,
+        .action-buttons a {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+// ═══════════ Live Avatar Preview ═══════════
+const nameInput = document.getElementById('patientName');
+const avatarPreview = document.getElementById('avatarPreview');
+const genderSelect = document.getElementById('genderSelect');
+
+function updateAvatar() {
+    const name = nameInput.value.trim();
+    const gender = genderSelect.value;
+    
+    if (name) {
+        const initials = name.split(' ')
+            .filter(w => w.length > 0)
+            .map(w => w[0])
+            .slice(0, 2)
+            .join('')
+            .toUpperCase();
+        
+        // Change gradient based on gender
+        if (gender === 'Female') {
+            avatarPreview.style.background = 'linear-gradient(135deg, #ec4899, #f43f5e)';
+        } else if (gender === 'Male') {
+            avatarPreview.style.background = 'linear-gradient(135deg, #3b82f6, #6366f1)';
+        } else {
+            avatarPreview.style.background = 'linear-gradient(135deg, var(--primary), var(--accent))';
+        }
+        
+        avatarPreview.innerHTML = `<span style="font-size:28px; font-weight:800;">${initials}</span>`;
+        
+        // Add bounce animation
+        avatarPreview.style.animation = 'none';
+        setTimeout(() => {
+            avatarPreview.style.animation = 'bounce 0.5s ease';
+        }, 10);
+    } else {
+        avatarPreview.style.background = 'linear-gradient(135deg, var(--primary), var(--accent))';
+        avatarPreview.innerHTML = '<i class="fa fa-user"></i>';
+    }
+}
+
+// Add bounce keyframes dynamically
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes bounce {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.15); }
+    }
+`;
+document.head.appendChild(style);
+
+nameInput.addEventListener('input', updateAvatar);
+genderSelect.addEventListener('change', updateAvatar);
+
+// ═══════════ Auto Calculate Age ═══════════
+const birthDateInput = document.getElementById('birthDate');
+const ageDisplay = document.getElementById('ageDisplay');
+const ageValue = document.getElementById('ageValue');
+
+// Set max date to today
+const today = new Date().toISOString().split('T')[0];
+birthDateInput.setAttribute('max', today);
+
+birthDateInput.addEventListener('change', function() {
+    if (this.value) {
+        const birthDate = new Date(this.value);
+        const today = new Date();
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const monthDiff = today.getMonth() - birthDate.getMonth();
+        
+        if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        
+        if (age >= 0 && age < 120) {
+            ageValue.textContent = age;
+            ageDisplay.style.display = 'flex';
+            ageDisplay.style.animation = 'none';
+            setTimeout(() => {
+                ageDisplay.style.animation = 'slide-in 0.4s ease';
+            }, 10);
+        }
+    } else {
+        ageDisplay.style.display = 'none';
+    }
+});
+
+// ═══════════ Save & Continue Button ═══════════
+document.getElementById('saveAndContinue').addEventListener('click', function() {
+    const form = document.getElementById('patientForm');
+    if (form.checkValidity()) {
+        // Add hidden field to indicate "save and continue"
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'save_and_continue';
+        input.value = '1';
+        form.appendChild(input);
+        form.submit();
+    } else {
+        form.reportValidity();
+    }
+});
+
+// ═══════════ Form Submit Animation ═══════════
+document.getElementById('patientForm').addEventListener('submit', function(e) {
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalHTML = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.7';
+    
+    // Re-enable after 2 seconds (in case of error)
+    setTimeout(() => {
+        submitBtn.innerHTML = originalHTML;
+        submitBtn.disabled = false;
+        submitBtn.style.opacity = '1';
+    }, 2000);
+});
+
+// ═══════════ Input Focus Ripple Effect ═══════════
+document.querySelectorAll('.form-control, .form-select').forEach(input => {
+    input.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'translateY(-2px)';
+        this.parentElement.style.transition = 'transform 0.3s ease';
+    });
+    
+    input.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'translateY(0)';
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrade to PRO · Dental Clinic</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0a0e1a 0%, #1a1a3e 50%, #0a0e1a 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 50%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 20%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatOrb 20s ease-in-out infinite;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            background: rgba(99, 102, 241, 0.2);
+            top: -100px;
+            right: -100px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 300px;
+            height: 300px;
+            background: rgba(6, 182, 212, 0.15);
+            bottom: -50px;
+            left: -50px;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 200px;
+            height: 200px;
+            background: rgba(168, 85, 247, 0.15);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation-delay: -14s;
+        }
+
+        @keyframes floatOrb {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* ═══════ Main Container ═══════ */
+        .upgrade-container {
+            width: 100%;
+            max-width: 1100px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ═══════ Header ═══════ */
+        .upgrade-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .upgrade-header .badge-pro {
+            display: inline-block;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 16px;
+            animation: pulse-badge 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+        }
+
+        .upgrade-header h1 {
+            font-size: 48px;
+            font-weight: 900;
+            color: #ffffff;
+            margin: 0 0 12px;
+            letter-spacing: -1px;
+        }
+
+        .upgrade-header h1 .highlight {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .upgrade-header p {
+            font-size: 18px;
+            color: rgba(255, 255, 255, 0.6);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* ═══════ Plans Grid ═══════ */
+        .plans-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* ═══════ Plan Card ═══════ */
+        .plan-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 32px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .plan-card:hover::before {
+            opacity: 1;
+        }
+
+        /* ═══════ Free Plan ═══════ */
+        .plan-card.free {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .plan-card.free .plan-price {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .plan-card.free .plan-price .amount {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* ═══════ Pro Plan ═══════ */
+        .plan-card.pro {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(6, 182, 212, 0.08));
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 8px 32px rgba(99, 102, 241, 0.15);
+        }
+
+        .plan-card.pro .plan-badge {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .plan-card.pro .plan-price .amount {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .plan-card.pro .plan-price .period {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* ═══════ Plan Content ═══════ */
+        .plan-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .plan-price {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 16px;
+        }
+
+        .plan-price .amount {
+            font-size: 48px;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .plan-price .period {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.4);
+            font-weight: 500;
+        }
+
+        .plan-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 24px;
+            line-height: 1.6;
+        }
+
+        /* ═══════ Features List ═══════ */
+        .features-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 28px;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .features-list li:last-child {
+            border-bottom: none;
+        }
+
+        .features-list li .icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+
+        .features-list li .icon.check {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .features-list li .icon.muted {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .features-list li .feature-label {
+            flex: 1;
+        }
+
+        .features-list li .feature-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .feature-badge.pro {
+            background: rgba(245, 158, 11, 0.15);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .feature-badge.free {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* ═══════ Buttons ═══════ */
+        .plan-btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .plan-btn.free-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .plan-btn.free-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .plan-btn.pro-btn {
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .plan-btn.pro-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(245, 158, 11, 0.4);
+        }
+
+        .plan-btn.pro-btn:active {
+            transform: translateY(0);
+        }
+
+        .plan-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* ═══════ Current Plan Badge ═══════ */
+        .current-plan-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        /* ═══════ Guarantee Section ═══════ */
+        .guarantee-section {
+            text-align: center;
+            margin-top: 32px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .guarantee-section .guarantee-icon {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .guarantee-section h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0 0 4px;
+        }
+
+        .guarantee-section p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.4);
+            margin: 0;
+        }
+
+        /* ═══════ Testimonials ═══════ */
+        .testimonials {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 32px;
+        }
+
+        .testimonial {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .testimonial .stars {
+            color: #f59e0b;
+            font-size: 14px;
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .testimonial .quote {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .testimonial .author {
+            font-size: 12px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* ═══════ Responsive ═══════ */
+        @media (max-width: 992px) {
+            .plans-grid {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+                margin: 0 auto 32px;
+            }
+
+            .testimonials {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+                margin: 32px auto 0;
+            }
+
+            .upgrade-header h1 {
+                font-size: 36px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            body {
+                padding: 16px;
+            }
+
+            .plan-card {
+                padding: 24px;
+            }
+
+            .plan-price .amount {
+                font-size: 36px;
+            }
+
+            .upgrade-header h1 {
+                font-size: 28px;
+            }
+
+            .upgrade-header p {
+                font-size: 15px;
+            }
+
+            .features-list li {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Floating Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="upgrade-container">
+
+        <!-- ═══════ Header ═══════ -->
+        <div class="upgrade-header">
+            <span class="badge-pro">
+                <i class="fas fa-crown"></i> Upgrade Available
+            </span>
+            <h1>
+                Choose Your <span class="highlight">Plan</span>
+            </h1>
+            <p>
+                Upgrade to PRO and unlock advanced features for your dental clinic
+            </p>
+        </div>
+
+        <!-- ═══════ Plans Grid ═══════ -->
+        <div class="plans-grid">
+
+            <!-- ═══════ Free Plan ═══════ -->
+            <div class="plan-card free">
+                <div class="plan-name">
+                    <i class="fas fa-user"></i> Free Plan
+                </div>
+                <div class="plan-price">
+                    <span class="amount">$0</span>
+                    <span class="period">/ month</span>
+                </div>
+                <p class="plan-description">
+                    Perfect for small clinics getting started
+                </p>
+
+                <ul class="features-list">
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Up to 50 Patients</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Basic Dashboard</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Manual Appointments</span>
+                    </li>
+                    <li>
+                        <span class="icon muted"><i class="fas fa-times"></i></span>
+                        <span class="feature-label">AI Assistant</span>
+                        <span class="feature-badge pro">PRO</span>
+                    </li>
+                    <li>
+                        <span class="icon muted"><i class="fas fa-times"></i></span>
+                        <span class="feature-label">Online Payments</span>
+                        <span class="feature-badge pro">PRO</span>
+                    </li>
+                    <li>
+                        <span class="icon muted"><i class="fas fa-times"></i></span>
+                        <span class="feature-label">Email Notifications</span>
+                        <span class="feature-badge pro">PRO</span>
+                    </li>
+                    <li>
+                        <span class="icon muted"><i class="fas fa-times"></i></span>
+                        <span class="feature-label">Advanced Analytics</span>
+                        <span class="feature-badge pro">PRO</span>
+                    </li>
+                </ul>
+
+                <button class="plan-btn free-btn" disabled>
+                    <i class="fas fa-check-circle"></i> Current Plan
+                </button>
+            </div>
+
+            <!-- ═══════ PRO Plan ═══════ -->
+            <div class="plan-card pro">
+                <span class="plan-badge">
+                    <i class="fas fa-star"></i> Most Popular
+                </span>
+
+                <div class="plan-name">
+                    <i class="fas fa-crown"></i> PRO Plan
+                </div>
+                <div class="plan-price">
+                    <span class="amount">$19</span>
+                    <span class="period">/ month</span>
+                </div>
+                <p class="plan-description">
+                    Everything you need to run a professional dental clinic
+                </p>
+
+                <ul class="features-list">
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Unlimited Patients</span>
+                        <span class="feature-badge pro">✨</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Advanced Dashboard</span>
+                        <span class="feature-badge pro">📊</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">AI Assistant</span>
+                        <span class="feature-badge pro">🤖</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Online Payments</span>
+                        <span class="feature-badge pro">💳</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Email Notifications</span>
+                        <span class="feature-badge pro">📧</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Advanced Analytics</span>
+                        <span class="feature-badge pro">📈</span>
+                    </li>
+                    <li>
+                        <span class="icon check"><i class="fas fa-check"></i></span>
+                        <span class="feature-label">Priority Support</span>
+                        <span class="feature-badge pro">💎</span>
+                    </li>
+                </ul>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="plan-btn pro-btn">
+                        <i class="fas fa-rocket"></i> Upgrade Now
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- ═══════ Guarantee Section ═══════ -->
+        <div class="guarantee-section">
+            <div class="guarantee-icon">🔒</div>
+            <h4>100% Satisfaction Guarantee</h4>
+            <p>If you're not completely satisfied within 30 days, we'll refund your payment. No questions asked.</p>
+        </div>
+
+        <!-- ═══════ Testimonials ═══════ -->
+        <div class="testimonials">
+            <div class="testimonial">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p class="quote">"The PRO plan transformed our clinic management. Highly recommended!"</p>
+                <p class="author">— Dr. Ahmed, Cairo</p>
+            </div>
+            <div class="testimonial">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p class="quote">"AI Assistant saves me hours every day. Best investment for my clinic."</p>
+                <p class="author">— Dr. Sara, Alexandria</p>
+            </div>
+            <div class="testimonial">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p class="quote">"The analytics dashboard gave me insights I never had before. Game changer!"</p>
+                <p class="author">— Dr. Omar, Giza</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ═══════ Form Submit Animation ═══════
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const btn = this.querySelector('button[type="submit"]');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            btn.disabled = true;
+
+            // Re-enable after 3 seconds (in case of error)
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }, 3000);
+        });
+
+        // ═══════ Add hover effect to plan cards ═══════
+        document.querySelectorAll('.plan-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // ═══════ Smooth scroll for CTA ═══════
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        console.log('🦷 Upgrade page loaded successfully!');
+    </script>
+
+</body>
+</html>

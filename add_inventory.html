@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+{% block page_title %}Add Inventory Item{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2><i class="fa fa-box" style="color:var(--primary-light); margin-right:10px;"></i>Add Inventory Item</h2>
+            <p>Add a new item to your clinic inventory</p>
+        </div>
+        <a href="/inventory/" class="add-btn add-btn-orange">
+            <i class="fa fa-arrow-left"></i> Back to Inventory
+        </a>
+    </div>
+</div>
+
+<!-- Form Card -->
+<div class="form-card animate-in delay-1" style="max-width:800px;">
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- Item Name & Category -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <label class="form-label">
+                    <i class="fa fa-tag" style="margin-right:6px;"></i>Item Name
+                </label>
+                <input 
+                    type="text" 
+                    name="name" 
+                    class="form-control" 
+                    placeholder="e.g. Dental Gloves, Anesthesia Syringe"
+                    required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-layer-group" style="margin-right:6px;"></i>Category
+                </label>
+                <select name="category" class="form-select" required>
+                    <option value="">Select category...</option>
+                    <option value="Consumables">Consumables</option>
+                    <option value="Instruments">Instruments</option>
+                    <option value="Equipment">Equipment</option>
+                    <option value="Medications">Medications</option>
+                    <option value="PPE">PPE (Safety)</option>
+                    <option value="Sterilization">Sterilization</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Quantity & Minimum -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-cubes" style="margin-right:6px;"></i>Current Quantity
+                </label>
+                <input 
+                    type="number" 
+                    name="quantity" 
+                    class="form-control" 
+                    placeholder="e.g. 100"
+                    min="0"
+                    required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-triangle-exclamation" style="margin-right:6px;"></i>Minimum Quantity
+                </label>
+                <input 
+                    type="number" 
+                    name="minimum_quantity" 
+                    class="form-control" 
+                    placeholder="e.g. 20"
+                    min="0"
+                    required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-ruler" style="margin-right:6px;"></i>Unit
+                </label>
+                <select name="unit" class="form-select">
+                    <option value="Piece">Piece</option>
+                    <option value="Box">Box</option>
+                    <option value="Pack">Pack</option>
+                    <option value="Bottle">Bottle</option>
+                    <option value="Roll">Roll</option>
+                    <option value="Set">Set</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Cost & Supplier -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-money-bill" style="margin-right:6px;"></i>Cost per Unit (EGP)
+                </label>
+                <input 
+                    type="number" 
+                    name="cost" 
+                    class="form-control" 
+                    placeholder="e.g. 15.50"
+                    min="0"
+                    step="0.01">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-truck" style="margin-right:6px;"></i>Supplier
+                </label>
+                <input 
+                    type="text" 
+                    name="supplier" 
+                    class="form-control" 
+                    placeholder="e.g. Medical Supplies Co.">
+            </div>
+        </div>
+
+        <!-- Expiry Date -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-calendar-xmark" style="margin-right:6px;"></i>Expiry Date (Optional)
+                </label>
+                <input 
+                    type="date" 
+                    name="expiry_date" 
+                    class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-location-dot" style="margin-right:6px;"></i>Storage Location
+                </label>
+                <input 
+                    type="text" 
+                    name="location" 
+                    class="form-control" 
+                    placeholder="e.g. Storage Room A, Shelf 3">
+            </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-note-sticky" style="margin-right:6px;"></i>Notes (Optional)
+            </label>
+            <textarea 
+                name="notes" 
+                class="form-control" 
+                rows="3" 
+                placeholder="Any additional information about this item..."></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex; gap:12px; flex-wrap:wrap; padding-top:20px; border-top:1px solid var(--border-color);">
+            <button type="submit" class="btn-submit">
+                <i class="fa fa-check"></i> Save Item
+            </button>
+            <button type="reset" class="add-btn" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-color); color:var(--text-secondary);">
+                <i class="fa fa-rotate-left"></i> Reset
+            </button>
+            <a href="/inventory/" class="add-btn" style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#f87171;">
+                <i class="fa fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Quick Info -->
+<div class="row g-3 mt-4">
+    <div class="col-md-4 animate-in delay-2">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                <i class="fa fa-boxes-stacked"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ total_items|default:"0" }}</h4>
+                <p>Total Items</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-3">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(245,158,11,0.15); color:var(--warning);">
+                <i class="fa fa-triangle-exclamation"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ low_stock_count|default:"0" }}</h4>
+                <p>Low Stock Items</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-4">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(239,68,68,0.15); color:var(--danger);">
+                <i class="fa fa-circle-xmark"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ out_of_stock_count|default:"0" }}</h4>
+                <p>Out of Stock</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

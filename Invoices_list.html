@@ -1,0 +1,463 @@
+{% extends 'base.html' %}
+{% block page_title %}Invoices{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2><i class="fa fa-file-invoice-dollar" style="color:var(--primary-light); margin-right:10px;"></i>Invoices</h2>
+            <p>Manage all clinic invoices and payments</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a href="/invoices/" class="add-btn" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-color); color:var(--text-secondary);">
+                <i class="fa fa-rotate"></i> Refresh
+            </a>
+            <a href="/add-invoice/" class="add-btn add-btn-blue">
+                <i class="fa fa-plus"></i> New Invoice
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row g-3 mb-4 animate-in delay-1">
+    <div class="col-md-3 col-6">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                <i class="fa fa-file-invoice"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ total_count|default:"0" }}</h4>
+                <p>Total Invoices</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(16,185,129,0.15); color:var(--success);">
+                <i class="fa fa-circle-check"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ paid_count|default:"0" }}</h4>
+                <p>Paid</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(239,68,68,0.15); color:var(--danger);">
+                <i class="fa fa-clock"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ unpaid_count|default:"0" }}</h4>
+                <p>Unpaid</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="quick-stat">
+            <div class="quick-stat-icon" style="background:rgba(6,182,212,0.15); color:var(--accent);">
+                <i class="fa fa-sack-dollar"></i>
+            </div>
+            <div class="quick-stat-info">
+                <h4>{{ total_amount|default:"0" }}</h4>
+                <p>Total (EGP)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filter Card -->
+<div class="data-card mb-4 animate-in delay-2">
+    <div style="padding:20px;">
+        <form method="GET">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Search</label>
+                    <div class="input-wrapper" style="position:relative;">
+                        <i class="fa fa-search" style="position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--text-secondary); font-size:13px;"></i>
+                        <input 
+                            type="text" 
+                            name="search" 
+                            class="form-control" 
+                            style="padding-left:42px;"
+                            placeholder="Search by patient name..."
+                            value="{{ request.GET.search }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>✓ Paid</option>
+                        <option value="unpaid" {% if request.GET.status == 'unpaid' %}selected{% endif %}>⏳ Unpaid</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Amount</label>
+                    <select name="amount" class="form-select">
+                        <option value="">Any</option>
+                        <option value="low" {% if request.GET.amount == 'low' %}selected{% endif %}>< 500 EGP</option>
+                        <option value="mid" {% if request.GET.amount == 'mid' %}selected{% endif %}>500 - 2000</option>
+                        <option value="high" {% if request.GET.amount == 'high' %}selected{% endif %}>> 2000 EGP</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn-submit w-100">
+                        <i class="fa fa-search"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Invoices Table -->
+<div class="data-card animate-in delay-3">
+    <div class="data-card-header">
+        <div class="data-card-title">
+            <i class="fa fa-list"></i> All Invoices
+            <span style="background:rgba(99,102,241,0.15); color:var(--primary-light); padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; margin-left:8px;">
+                {{ invoices|length }}
+            </span>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button class="view-all" onclick="exportInvoices()">
+                <i class="fa fa-file-export"></i> Export
+            </button>
+        </div>
+    </div>
+    
+    <div style="overflow-x:auto;">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th><i class="fa fa-hashtag" style="margin-right:6px;"></i>Invoice #</th>
+                    <th><i class="fa fa-user" style="margin-right:6px;"></i>Patient</th>
+                    <th><i class="fa fa-tooth" style="margin-right:6px;"></i>Treatment</th>
+                    <th><i class="fa fa-money-bill" style="margin-right:6px;"></i>Amount</th>
+                    <th><i class="fa fa-flag" style="margin-right:6px;"></i>Status</th>
+                    <th><i class="fa fa-calendar" style="margin-right:6px;"></i>Date</th>
+                    <th><i class="fa fa-cog" style="margin-right:6px;"></i>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for invoice in invoices %}
+                <tr>
+                    <td>
+                        <span style="background:rgba(99,102,241,0.1); color:var(--primary-light); padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700;">
+                            #{{ invoice.id }}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="table-avatar {% cycle 'sc-blue' 'sc-green' 'sc-orange' 'sc-teal' 'sc-purple' %}">
+                                {{ invoice.patient.full_name|slice:":2"|upper }}
+                            </div>
+                            <div>
+                                <a href="/patient/{{ invoice.patient.id }}/" style="color:var(--text-primary); text-decoration:none; font-weight:600; display:block;">
+                                    {{ invoice.patient.full_name }}
+                                </a>
+                                {% if invoice.patient.phone %}
+                                <small style="color:var(--text-secondary); font-size:11px;">
+                                    <i class="fa fa-phone" style="font-size:10px; margin-right:4px;"></i>
+                                    {{ invoice.patient.phone }}
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div style="max-width:250px;">
+                            <div style="color:var(--text-primary); font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="{{ invoice.treatment.treatment }}">
+                                {{ invoice.treatment.treatment|truncatechars:40 }}
+                            </div>
+                            {% if invoice.treatment.diagnosis %}
+                            <small style="color:var(--text-secondary); font-size:11px;">
+                                {{ invoice.treatment.diagnosis|truncatechars:30 }}
+                            </small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <span style="color:var(--success); font-weight:800; font-size:15px;">
+                            {{ invoice.amount|floatformat:0 }}
+                        </span>
+                        <span style="font-size:11px; color:var(--text-secondary); margin-left:2px;">EGP</span>
+                    </td>
+                    <td>
+                        {% if invoice.paid %}
+                            <span class="badge-paid">
+                                <i class="fa fa-check-circle" style="margin-right:4px;"></i>Paid
+                            </span>
+                        {% else %}
+                            <span class="badge-unpaid">
+                                <i class="fa fa-clock" style="margin-right:4px;"></i>Unpaid
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td style="color:var(--text-secondary); font-size:12px;">
+                        {% if invoice.created_at %}
+                            {{ invoice.created_at|date:"M d, Y" }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <a href="/invoice-pdf/{{ invoice.id }}/" class="action-btn action-btn-blue" title="Download PDF">
+                                <i class="fa fa-file-pdf"></i>
+                            </a>
+                            {% if not invoice.paid %}
+                                <a href="/invoice-paid/{{ invoice.id }}/" class="action-btn action-btn-green" title="Mark as Paid"
+                                   onclick="return confirm('Mark this invoice as paid?');">
+                                    <i class="fa fa-check"></i>
+                                </a>
+                            {% else %}
+                                <button class="action-btn" style="background:rgba(99,102,241,0.1); color:var(--primary-light);" title="View Details">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                            {% endif %}
+                            <button class="action-btn action-btn-red" title="Delete" 
+                                    onclick="return confirm('Are you sure you want to delete this invoice?');">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding:60px 20px;">
+                        <div style="margin-bottom:16px;">
+                            <i class="fa fa-file-invoice" style="font-size:48px; opacity:0.2; color:var(--text-secondary);"></i>
+                        </div>
+                        <h4 style="color:var(--text-primary); font-size:16px; margin-bottom:6px;">No Invoices Found</h4>
+                        <p style="color:var(--text-secondary); font-size:13px; margin-bottom:20px;">
+                            {% if request.GET.search %}
+                                No results for "{{ request.GET.search }}". Try a different search.
+                            {% else %}
+                                Get started by creating your first invoice.
+                            {% endif %}
+                        </p>
+                        <a href="/add-invoice/" class="add-btn add-btn-blue" style="display:inline-flex;">
+                            <i class="fa fa-plus"></i> Create First Invoice
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Summary Footer -->
+    {% if invoices %}
+    <div style="padding:20px; border-top:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div style="font-size:13px; color:var(--text-secondary);">
+            Showing <strong style="color:var(--text-primary);">{{ invoices|length }}</strong> invoice{{ invoices|length|pluralize }}
+        </div>
+        
+        <div style="display:flex; gap:20px; align-items:center;">
+            <div style="text-align:right;">
+                <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">Total Amount</div>
+                <div style="font-size:18px; font-weight:800; color:var(--success);">
+                    {{ total_amount|default:"0" }} <span style="font-size:12px; opacity:0.7;">EGP</span>
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">Paid</div>
+                <div style="font-size:18px; font-weight:800; color:var(--primary-light);">
+                    {{ paid_amount|default:"0" }} <span style="font-size:12px; opacity:0.7;">EGP</span>
+                </div>
+            </div>
+            <div style="text-align:right;">
+                <div style="font-size:11px; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.5px;">Pending</div>
+                <div style="font-size:18px; font-weight:800; color:var(--warning);">
+                    {{ unpaid_amount|default:"0" }} <span style="font-size:12px; opacity:0.7;">EGP</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="exportModal">
+    <div class="modal-content" style="max-width:400px;">
+        <div class="modal-header-custom">
+            <h3><i class="fa fa-file-export" style="color:var(--primary-light);"></i> Export Invoices</h3>
+            <button class="modal-close" onclick="closeExportModal()">
+                <i class="fa fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body-custom" style="background:var(--bg-card); color:var(--text-primary); padding:24px;">
+            <p style="font-size:13px; color:var(--text-secondary); margin-bottom:20px;">Choose export format:</p>
+            <div style="display:grid; gap:10px;">
+                <button class="export-option" onclick="exportAs('pdf')">
+                    <i class="fa fa-file-pdf" style="color:#ef4444;"></i>
+                    <span>PDF Report</span>
+                    <i class="fa fa-chevron-right" style="margin-left:auto; opacity:0.5;"></i>
+                </button>
+                <button class="export-option" onclick="exportAs('excel')">
+                    <i class="fa fa-file-excel" style="color:#10b981;"></i>
+                    <span>Excel Spreadsheet</span>
+                    <i class="fa fa-chevron-right" style="margin-left:auto; opacity:0.5;"></i>
+                </button>
+                <button class="export-option" onclick="exportAs('csv')">
+                    <i class="fa fa-file-csv" style="color:#3b82f6;"></i>
+                    <span>CSV File</span>
+                    <i class="fa fa-chevron-right" style="margin-left:auto; opacity:0.5;"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .export-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: rgba(15, 23, 42, 0.5);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        text-align: left;
+    }
+
+    .export-option:hover {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.1);
+        transform: translateX(4px);
+    }
+
+    .export-option i:first-child {
+        font-size: 20px;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        animation: fade-in 0.3s ease;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 20px;
+        width: 90%;
+        max-width: 400px;
+        overflow: hidden;
+        animation: modal-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes modal-in {
+        from { opacity: 0; transform: scale(0.9) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header-custom {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(6,182,212,0.05));
+    }
+
+    .modal-header-custom h3 {
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-close {
+        width: 32px; height: 32px;
+        background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.2);
+        border-radius: 8px;
+        color: #f87171;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .modal-close:hover {
+        background: var(--danger);
+        color: white;
+        transform: rotate(90deg);
+    }
+
+    @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+</style>
+
+<script>
+function exportInvoices() {
+    document.getElementById('exportModal').classList.add('active');
+}
+
+function closeExportModal() {
+    document.getElementById('exportModal').classList.remove('active');
+}
+
+function exportAs(format) {
+    // You can implement actual export logic here
+    alert(`Exporting invoices as ${format.toUpperCase()}...`);
+    closeExportModal();
+}
+
+// Close modal on outside click
+document.getElementById('exportModal').addEventListener('click', function(e) {
+    if (e.target === this) closeExportModal();
+});
+
+// Close modal on ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeExportModal();
+});
+
+// Animate numbers on load
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.quick-stat-info h4').forEach(el => {
+        const target = parseInt(el.textContent.replace(/,/g, '')) || 0;
+        let current = 0;
+        const increment = target / 30;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                el.textContent = target.toLocaleString();
+                clearInterval(timer);
+            } else {
+                el.textContent = Math.floor(current).toLocaleString();
+            }
+        }, 30);
+    });
+});
+</script>
+
+{% endblock %}

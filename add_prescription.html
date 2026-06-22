@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container">
+
+<h2>Add Prescription</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<select name="patient" class="form-control mb-3">
+
+{% for patient in patients %}
+<option value="{{ patient.id }}">
+{{ patient.full_name }}
+</option>
+{% endfor %}
+
+</select>
+
+<select name="doctor" class="form-control mb-3">
+
+{% for doctor in doctors %}
+<option value="{{ doctor.id }}">
+{{ doctor.full_name }}
+</option>
+{% endfor %}
+
+</select>
+
+<textarea
+name="medicines"
+class="form-control mb-3"
+rows="6">
+</textarea>
+
+<button class="btn btn-success">
+Save Prescription
+</button>
+
+</form>
+
+</div>
+
+{% endblock %}

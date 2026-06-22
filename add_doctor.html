@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+{% block page_title %}Add Doctor{% endblock %}
+
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header animate-in">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div>
+            <h2><i class="fa fa-user-doctor" style="color:var(--primary-light); margin-right:10px;"></i>Add New Doctor</h2>
+            <p>Register a new doctor to your clinic team</p>
+        </div>
+        <a href="/doctors/" class="add-btn add-btn-orange">
+            <i class="fa fa-arrow-left"></i> Back to Doctors
+        </a>
+    </div>
+</div>
+
+<!-- Main Form -->
+<div class="form-card animate-in delay-1">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Doctor Profile Preview -->
+        <div class="doctor-preview mb-4">
+            <div class="doctor-avatar-preview" id="avatarPreview">
+                <i class="fa fa-user-doctor"></i>
+            </div>
+            <div>
+                <h4 style="font-size:16px; font-weight:700; margin-bottom:4px;">Doctor Profile</h4>
+                <p style="font-size:13px; color:var(--text-secondary); margin:0;">
+                    Fill in the details below to add the doctor's profile
+                </p>
+            </div>
+        </div>
+
+        <!-- Personal Information Section -->
+        <div class="form-section-title mb-3">
+            <i class="fa fa-user"></i> Personal Information
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-user" style="margin-right:6px;"></i>Full Name
+                </label>
+                <input 
+                    type="text" 
+                    name="full_name" 
+                    class="form-control" 
+                    placeholder="e.g. Dr. Ahmed Hassan"
+                    required
+                    id="doctorName">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-stethoscope" style="margin-right:6px;"></i>Specialization
+                </label>
+                <select name="specialization" class="form-select" required>
+                    <option value="">Select specialization...</option>
+                    <option value="General Dentistry">General Dentistry</option>
+                    <option value="Orthodontics">Orthodontics</option>
+                    <option value="Endodontics">Endodontics</option>
+                    <option value="Periodontics">Periodontics</option>
+                    <option value="Pediatric Dentistry">Pediatric Dentistry</option>
+                    <option value="Oral Surgery">Oral Surgery</option>
+                    <option value="Prosthodontics">Prosthodontics</option>
+                    <option value="Cosmetic Dentistry">Cosmetic Dentistry</option>
+                    <option value="Dental Implantology">Dental Implantology</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-phone" style="margin-right:6px;"></i>Phone Number
+                </label>
+                <input 
+                    type="tel" 
+                    name="phone" 
+                    class="form-control" 
+                    placeholder="+20 1XX XXX XXXX">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-envelope" style="margin-right:6px;"></i>Email Address
+                </label>
+                <input 
+                    type="email" 
+                    name="email" 
+                    class="form-control" 
+                    placeholder="doctor@clinic.com">
+            </div>
+        </div>
+
+        <!-- Professional Information Section -->
+        <div class="form-section-title mb-3">
+            <i class="fa fa-briefcase"></i> Professional Information
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-award" style="margin-right:6px;"></i>Years of Experience
+                </label>
+                <input 
+                    type="number" 
+                    name="experience" 
+                    class="form-control" 
+                    placeholder="e.g. 10"
+                    min="0"
+                    max="60">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-id-card" style="margin-right:6px;"></i>License Number
+                </label>
+                <input 
+                    type="text" 
+                    name="license_number" 
+                    class="form-control" 
+                    placeholder="Medical license #">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">
+                    <i class="fa fa-money-bill-wave" style="margin-right:6px;"></i>Consultation Fee (EGP)
+                </label>
+                <input 
+                    type="number" 
+                    name="consultation_fee" 
+                    class="form-control" 
+                    placeholder="e.g. 300"
+                    min="0">
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-clock" style="margin-right:6px;"></i>Working Hours
+                </label>
+                <input 
+                    type="text" 
+                    name="working_hours" 
+                    class="form-control" 
+                    placeholder="e.g. Sat-Thu, 9AM - 5PM">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">
+                    <i class="fa fa-language" style="margin-right:6px;"></i>Languages
+                </label>
+                <input 
+                    type="text" 
+                    name="languages" 
+                    class="form-control" 
+                    placeholder="e.g. Arabic, English">
+            </div>
+        </div>
+
+        <!-- Bio Section -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-file-lines" style="margin-right:6px;"></i>Bio / Description (Optional)
+            </label>
+            <textarea 
+                name="bio" 
+                class="form-control" 
+                rows="4" 
+                placeholder="Write a short biography about the doctor, their qualifications, achievements..."></textarea>
+        </div>
+
+        <!-- Status -->
+        <div class="mb-4">
+            <label class="form-label">
+                <i class="fa fa-toggle-on" style="margin-right:6px;"></i>Status
+            </label>
+            <select name="status" class="form-select">
+                <option value="Active" selected>Active - Available for appointments</option>
+                <option value="On Leave">On Leave - Temporarily unavailable</option>
+                <option value="Inactive">Inactive - Not accepting patients</option>
+            </select>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display:flex; gap:12px; flex-wrap:wrap; padding-top:20px; border-top:1px solid var(--border-color);">
+            <button type="submit" class="btn-submit">
+                <i class="fa fa-check"></i> Save Doctor
+            </button>
+            <button type="reset" class="add-btn" style="background:rgba(15,23,42,0.6); border:1px solid var(--border-color); color:var(--text-secondary);">
+                <i class="fa fa-rotate-left"></i> Reset Form
+            </button>
+            <a href="/doctors/" class="add-btn" style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#f87171;">
+                <i class="fa fa-times"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Tips Card -->
+<div class="row g-3 mt-4">
+    <div class="col-md-4 animate-in delay-2">
+        <div class="tip-card">
+            <div class="tip-icon" style="background:rgba(99,102,241,0.15); color:var(--primary-light);">
+                <i class="fa fa-lightbulb"></i>
+            </div>
+            <div>
+                <h5>Pro Tip</h5>
+                <p>Add a detailed bio to help patients learn more about the doctor's expertise.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-3">
+        <div class="tip-card">
+            <div class="tip-icon" style="background:rgba(16,185,129,0.15); color:var(--success);">
+                <i class="fa fa-shield-halved"></i>
+            </div>
+            <div>
+                <h5>Verification</h5>
+                <p>Always verify the doctor's license number before adding them to the system.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 animate-in delay-4">
+        <div class="tip-card">
+            <div class="tip-icon" style="background:rgba(6,182,212,0.15); color:var(--accent);">
+                <i class="fa fa-calendar-check"></i>
+            </div>
+            <div>
+                <h5>Next Step</h5>
+                <p>After adding the doctor, you can assign them to appointments immediately.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.doctor-preview {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 24px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(6, 182, 212, 0.05));
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    border-radius: 16px;
+}
+
+.doctor-avatar-preview {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    color: white;
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
+    flex-shrink: 0;
+}
+
+.form-section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--primary-light);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tip-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    transition: all 0.3s ease;
+}
+
+.tip-card:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    transform: translateY(-3px);
+}
+
+.tip-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.tip-card h5 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 4px;
+}
+
+.tip-card p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin: 0;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .doctor-preview {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+// Live preview of doctor name
+const nameInput = document.getElementById('doctorName');
+const avatarPreview = document.getElementById('avatarPreview');
+
+if (nameInput && avatarPreview) {
+    nameInput.addEventListener('input', function() {
+        const name = this.value.trim();
+        if (name) {
+            const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+            avatarPreview.innerHTML = `<span style="font-size:28px; font-weight:800;">${initials}</span>`;
+        } else {
+            avatarPreview.innerHTML = '<i class="fa fa-user-doctor"></i>';
+        }
+    });
+}
+</script>
+
+{% endblock %}
